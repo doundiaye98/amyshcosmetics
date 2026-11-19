@@ -28,22 +28,142 @@
   });
 
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const revealables = document.querySelectorAll(".reveal");
-  if (reduce || !("IntersectionObserver" in window)) {
-    revealables.forEach((el) => el.classList.add("in"));
-  } else {
-    const revealObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          entry.target.classList.add("in");
-          revealObserver.unobserve(entry.target);
-        });
-      },
-      { threshold: 0.16, rootMargin: "0px 0px -8% 0px" }
-    );
-    revealables.forEach((el) => revealObserver.observe(el));
+
+  const typeTarget = document.querySelector("#typewriter");
+  if (typeTarget && !reduce && window.Typed) {
+    const fallback = typeTarget.textContent;
+    typeTarget.textContent = "";
+    new Typed("#typewriter", {
+      strings: [
+        "Défatigue le regard.",
+        "Hydrate intensément.",
+        "Illumine l’éclat.",
+        "Quinze minutes pour soi."
+      ],
+      typeSpeed: 52,
+      backSpeed: 26,
+      backDelay: 1500,
+      startDelay: 400,
+      loop: true,
+      showCursor: true,
+      cursorChar: "|"
+    });
+    typeTarget.dataset.fallback = fallback;
+  } else if (typeTarget) {
+    typeTarget.parentElement.classList.add("is-done");
   }
+
+  let lenis = null;
+  if (!reduce && window.Lenis) {
+    lenis = new Lenis({
+      duration: 1.15,
+      smoothWheel: true,
+      wheelMultiplier: 0.9
+    });
+    const raf = (time) => {
+      lenis.raf(time);
+      requestAnimationFrame(raf);
+    };
+    requestAnimationFrame(raf);
+    lenis.on("scroll", onScroll);
+  }
+
+  document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+    anchor.addEventListener("click", (event) => {
+      const id = anchor.getAttribute("href");
+      if (!id || id === "#") return;
+      const target = document.querySelector(id);
+      if (!target) return;
+      event.preventDefault();
+      closeMenu();
+      if (lenis) lenis.scrollTo(target, { offset: -84 });
+      else target.scrollIntoView();
+    });
+  });
+
+  if (!reduce && window.AOS) {
+    AOS.init({
+      duration: 850,
+      once: true,
+      offset: 60,
+      easing: "ease-out-cubic"
+    });
+  } else {
+    document.querySelectorAll("[data-aos]").forEach((el) => {
+      el.style.opacity = "1";
+      el.style.transform = "none";
+    });
+  }
+
+  if (window.Swiper) {
+    const kinds = {
+      care: { slidesPerView: 1.15, breakpoints: { 720: { slidesPerView: 2.15 }, 1100: { slidesPerView: 3.2 } } },
+      portrait: { slidesPerView: 1.12, breakpoints: { 720: { slidesPerView: 1.7 }, 1100: { slidesPerView: 2.45 } } },
+      story: { slidesPerView: 1.12, breakpoints: { 720: { slidesPerView: 2.15 }, 1100: { slidesPerView: 3.25 } } },
+      collab: { slidesPerView: 1.12, breakpoints: { 720: { slidesPerView: 2.15 }, 1100: { slidesPerView: 3.6 } } }
+    };
+    document.querySelectorAll(".product-swiper").forEach((el) => {
+      const kind = kinds[el.dataset.kind] || kinds.care;
+      const swiper = new Swiper(el, {
+        slidesPerView: kind.slidesPerView,
+        spaceBetween: 16,
+        speed: reduce ? 0 : 650,
+        grabCursor: true,
+        watchOverflow: true,
+        pagination: { el: el.querySelector(".swiper-pagination"), clickable: true },
+        breakpoints: kind.breakpoints
+      });
+      const controls = el.previousElementSibling?.querySelector(".rail-nav");
+      controls?.querySelector("[data-next]")?.addEventListener("click", () => swiper.slideNext());
+      controls?.querySelector("[data-prev]")?.addEventListener("click", () => swiper.slidePrev());
+    });
+  }
+
+  if (!reduce && window.gsap) {
+    if (window.ScrollTrigger) {
+      gsap.registerPlugin(ScrollTrigger);
+      if (lenis) lenis.on("scroll", ScrollTrigger.update);
+    }
+    gsap.timeline({ defaults: { ease: "power3.out" } })
+      .from(".hero .eyebrow", { y: 18, autoAlpha: 0, duration: 0.55 })
+      .from(".type-line", { y: 16, autoAlpha: 0, duration: 0.55 }, "-=0.3")
+      .from(".hero h1", { y: 28, autoAlpha: 0, duration: 0.8 }, "-=0.35")
+      .from(".hero .lede", { y: 16, autoAlpha: 0, duration: 0.55 }, "-=0.45")
+      .from(".hero-actions", { y: 16, autoAlpha: 0, duration: 0.5 }, "-=0.35")
+      .from(".hero-frame", { y: 36, scale: 0.97, autoAlpha: 0, duration: 1 }, "-=0.55")
+      .from(".facts li", { y: 14, autoAlpha: 0, duration: 0.4, stagger: 0.08 }, "-=0.45");
+
+    if (window.ScrollTrigger) {
+      gsap.fromTo(".hero-frame img", { yPercent: -6, scale: 1.08 }, {
+        yPercent: 8,
+        ease: "none",
+        scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true }
+      });
+      gsap.from(".launch h2", {
+        y: 48,
+        autoAlpha: 0,
+        scale: 0.92,
+        duration: 1,
+        ease: "power3.out",
+        scrollTrigger: { trigger: ".launch", start: "top 78%" }
+      });
+      gsap.fromTo(".editorial figure img", { scale: 1.12 }, {
+        scale: 1,
+        ease: "none",
+        scrollTrigger: { trigger: ".editorial", start: "top 85%", end: "bottom 30%", scrub: true }
+      });
+    }
+  }
+
+  const menuWas = closeMenu;
+  burger.addEventListener("click", () => {
+    if (!lenis) return;
+    if (document.body.classList.contains("nav-open")) lenis.stop();
+    else lenis.start();
+  });
+  panel.querySelectorAll("a").forEach((link) => {
+    link.addEventListener("click", () => lenis && lenis.start());
+  });
   document.querySelectorAll(".film video").forEach((video) => {
     if (reduce) return;
     const observer = new IntersectionObserver(
