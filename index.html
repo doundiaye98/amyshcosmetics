@@ -3,376 +3,256 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AMYSH — 15 Min Eye Reset, un moment pour soi</title>
-  <meta name="description" content="AMYSH, beauté végane. Patchs hydrogel 15 Min Eye Reset : caféine, acide hyaluronique, collagène et peptides. Un rituel de 15 minutes. Lancement au Sénégal en décembre 2026.">
-  <meta name="theme-color" content="#f7f1ec">
+  <title>AMYSH Cosmétiques — Un maquillage simple pour tous les matins</title>
+  <meta name="description" content="AMYSH, maquillage végan, non testé sur les animaux. Brillants à lèvres, gloss blush stick, poudre Peau Libre, et les patchs yeux en décembre 2026.">
+  <meta name="theme-color" content="#f6f1eb">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
-  <noscript><style>[data-aos]{opacity:1!important;transform:none!important}</style></noscript>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "Brand",
-    "name": "AMYSH",
-    "slogan": "Un moment pour soi, en 15 minutes.",
-    "description": "Marque de beauté végane. Soin du regard 15 Min Eye Reset, patchs hydrogel."
-  }
-  </script>
 </head>
 <body>
   <a class="skip" href="#contenu">Aller au contenu</a>
-  <div class="progress" aria-hidden="true"></div>
+
+  <p class="announce">
+    <a href="#liste">Nouveau · Les patchs yeux arrivent en décembre — inscris-toi à la liste d’attente</a>
+  </p>
 
   <header class="nav">
     <div class="nav-inner">
-      <nav class="nav-links" aria-label="Principal">
-        <a href="#soin">Le soin</a>
-        <a href="#rituel">Le rituel</a>
-        <a href="#couleur">La couleur</a>
-        <a href="#senegal">Sénégal</a>
-      </nav>
       <a class="logo" href="#contenu"><img src="assets/logo.png" alt="AMYSH"></a>
-      <a class="pill pill-fill nav-cta" href="#ecrire">Écrire</a>
+      <nav class="nav-links" aria-label="Principal">
+        <a href="#produits">Produits</a>
+        <a href="#histoire">Notre histoire</a>
+        <a href="#liste">Liste d’attente</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <button class="bag-btn" type="button" aria-haspopup="dialog">
+        Panier <span data-count>(0)</span>
+      </button>
       <button class="burger" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="menu">
         <span></span>
       </button>
     </div>
   </header>
   <nav class="nav-panel" id="menu" aria-label="Mobile">
-    <a href="#soin">Le soin</a>
-    <a href="#rituel">Le rituel</a>
-    <a href="#couleur">La couleur</a>
-    <a href="#senegal">Sénégal</a>
-    <a href="#ecrire">Écrire</a>
+    <a href="#produits">Produits</a>
+    <a href="#histoire">Notre histoire</a>
+    <a href="#liste">Liste d’attente</a>
+    <a href="#contact">Contact</a>
+    <button class="bag-btn" type="button">Panier <span data-count>(0)</span></button>
   </nav>
 
   <main id="contenu">
     <section class="hero">
       <div class="hero-copy">
-        <p class="eyebrow">Beauté végane</p>
-        <p class="type-line" aria-live="polite">
-          <span id="typewriter">Défatigue le regard.</span>
-        </p>
-        <h1>Restaurez l’éclat de votre regard.</h1>
-        <p class="lede">Quinze minutes. Une paire de patchs hydrogel. Un moment pour soi.</p>
-        <div class="hero-actions">
-          <a class="pill pill-fill" href="#soin">Découvrir le soin</a>
-          <a class="pill pill-ghost" href="#rituel">Lancer les 15 minutes</a>
-        </div>
+        <p class="eyebrow">Maquillage végan · Non testé sur les animaux</p>
+        <h1>Un maquillage simple pour tous les matins.</h1>
+        <p class="lede">Des produits faciles à appliquer, rapides, pensés pour les peaux sensibles.</p>
+        <a class="btn" href="#produits">Découvrir les produits</a>
       </div>
-      <figure class="hero-frame">
-        <img src="assets/still-ice.jpg" width="1376" height="768" alt="Sac AMYSH, sachets 15 Min Eye Reset et patchs hydrogel sur la glace.">
+      <figure class="frame hero-photo">
+        <div class="drift">
+          <img src="assets/ui/gloss-open.jpg" width="1200" height="1800" alt="Brillant à lèvres AMYSH ouvert, tenu près du visage.">
+        </div>
       </figure>
-      <ul class="facts" aria-label="L’essentiel du soin">
-        <li><b>15 min</b><span>Temps de pose</span></li>
-        <li><b>1 paire</b><span>Deux patchs</span></li>
-        <li><b>Toutes peaux</b><span>Selon le packaging</span></li>
-        <li><b>Végane</b><span>Univers de la maison</span></li>
-      </ul>
     </section>
 
-    <section class="band" id="soin">
-      <div class="band-head" data-aos="fade-up">
-        <div>
-          <p class="eyebrow">Le soin</p>
-          <h2>Trois gestes, un seul sachet.</h2>
-        </div>
-        <div class="rail-nav">
-          <button type="button" data-prev aria-label="Voir le geste précédent">←</button>
-          <button type="button" data-next aria-label="Voir le geste suivant">→</button>
-        </div>
-      </div>
-      <div class="swiper product-swiper" data-kind="care" aria-label="Les trois gestes du soin">
-        <div class="swiper-wrapper">
-          <div class="swiper-slide">
-            <button class="shot" type="button" data-full="assets/regard.jpg" data-alt="Portrait avec les patchs AMYSH posés sous les yeux.">
-              <img class="crop-face" src="assets/regard.jpg" alt="">
-              <span><small>Le regard</small>Défatigue</span>
-            </button>
-          </div>
-          <div class="swiper-slide">
-            <button class="shot" type="button" data-full="assets/ice-bowl.jpg" data-alt="Sachets 15 Min Eye Reset dans un bol de glace.">
-              <img src="assets/ice-bowl.jpg" alt="">
-              <span><small>La fraîcheur</small>Hydrate</span>
-            </button>
-          </div>
-          <div class="swiper-slide">
-            <button class="shot" type="button" data-full="assets/patch-print.jpg" data-alt="Patchs hydrogel imprimés du nom AMYSH.">
-              <img src="assets/patch-print.jpg" alt="">
-              <span><small>L’éclat</small>Illumine</span>
-            </button>
-          </div>
-          <div class="swiper-slide">
-            <button class="shot" type="button" data-full="assets/sachet.jpg" data-alt="Sachet blanc AMYSH 15 Min Eye Reset.">
-              <img src="assets/sachet.jpg" alt="">
-              <span><small>Le format</small>Le sachet</span>
-            </button>
-          </div>
-        </div>
-        <div class="swiper-pagination"></div>
-      </div>
+    <section class="promises" aria-label="Les promesses de la maison">
+      <article>
+        <h2>100 % végan</h2>
+        <p>Aucun ingrédient d’origine animale, aucune trace animale.</p>
+      </article>
+      <article>
+        <h2>Non testé sur les animaux</h2>
+        <p>Aucun test animal, ni sur les produits finis ni sur les ingrédients.</p>
+      </article>
+      <article>
+        <h2>Facile, chaque matin</h2>
+        <p>Des gestes simples, un résultat naturel, sans routine compliquée.</p>
+      </article>
+    </section>
 
-      <div class="product">
-        <figure class="product-shot" data-aos="fade-up">
-          <img src="assets/sachet.jpg" width="912" height="1177" alt="Sachet blanc AMYSH 15 Min Eye Reset, hydrogel eye patches.">
-        </figure>
-        <div class="product-copy" data-aos="fade-up" data-aos-delay="80">
-          <p class="eyebrow">Le lancement</p>
-          <h2>15 Min Eye Reset</h2>
-          <p>Pour sa prise de parole au Sénégal, la maison concentre tout sur un seul soin : des patchs hydrogel pour le contour des yeux.</p>
-          <ul class="actives">
-            <li><i class="swatch s1"></i>Caféine</li>
-            <li><i class="swatch s2"></i>Acide hyaluronique</li>
-            <li><i class="swatch s3"></i>Collagène</li>
-            <li><i class="swatch s4"></i>Peptides</li>
-          </ul>
-          <p class="honest">Un regard défatigué, une peau hydratée, un éclat ravivé. AMYSH ne promet pas de faire disparaître définitivement les cernes ou les poches.</p>
+    <section class="reel" aria-label="Images de la maison">
+      <div class="reel-track">
+        <div class="reel-set">
+          <img src="assets/ui/gloss-trio.jpg" alt="Trois brillants à lèvres AMYSH.">
+          <img src="assets/ui/gloss-macro.jpg" alt="Texture d’un brillant à lèvres AMYSH.">
+          <img src="assets/ui/gloss-apply.jpg" alt="Application d’un brillant AMYSH.">
+          <img src="assets/ui/still-ice.jpg" alt="Sac, patchs et glace de la routine AMYSH.">
+          <img src="assets/ui/ice-bowl.jpg" alt="Patchs hydrogel AMYSH posés sur la glace.">
+          <img src="assets/ui/bag-hand.jpg" alt="Sac blanc AMYSH aux anses bordeaux.">
+          <img src="assets/ui/patch-print.jpg" alt="Patch hydrogel imprimé AMYSH.">
+        </div>
+        <div class="reel-set" aria-hidden="true">
+          <img src="assets/ui/gloss-trio.jpg" alt="">
+          <img src="assets/ui/gloss-macro.jpg" alt="">
+          <img src="assets/ui/gloss-apply.jpg" alt="">
+          <img src="assets/ui/still-ice.jpg" alt="">
+          <img src="assets/ui/ice-bowl.jpg" alt="">
+          <img src="assets/ui/bag-hand.jpg" alt="">
+          <img src="assets/ui/patch-print.jpg" alt="">
         </div>
       </div>
     </section>
 
-    <section class="player" id="rituel">
-      <div class="player-card" data-aos="zoom-in" data-aos-duration="900">
-        <p class="eyebrow">Le rituel</p>
-        <h2>Quinze minutes, rien que pour le regard.</h2>
-        <div class="timer" role="group" aria-label="Minuteur du rituel de 15 minutes">
-          <div class="ring-wrap">
-            <svg viewBox="0 0 200 200" aria-hidden="true">
-              <circle class="ring-track" cx="100" cy="100" r="90"></circle>
-              <circle class="ring-prog" cx="100" cy="100" r="90"></circle>
-            </svg>
-            <div class="time"><b>15:00</b><span>Eye Reset</span></div>
+    <section class="shop" id="produits">
+      <header class="shop-head">
+        <h2>Nos produits</h2>
+        <p>Une photo nette, un fond clair, un geste que l’on comprend tout de suite.</p>
+      </header>
+      <div class="grid">
+        <article class="card">
+          <figure class="frame">
+            <div class="drift">
+              <img src="assets/ui/still-ice.jpg" alt="Sac AMYSH, patchs hydrogel et verre de glace.">
+            </div>
+            <span class="badge">Lancement en décembre</span>
+          </figure>
+          <div class="card-body">
+            <h3>Patchs yeux</h3>
+            <p>Un regard défatigué, une peau hydratée, un éclat ravivé. Quinze minutes, une paire de patchs hydrogel.</p>
+            <ul>
+              <li>Contenu : 1 paire, 2 patchs</li>
+              <li>Utilisation : 15 minutes de pose</li>
+              <li>Actifs : caféine, acide hyaluronique, collagène, peptides</li>
+              <li>Toutes peaux</li>
+            </ul>
+            <p class="honest">AMYSH ne promet pas de faire disparaître définitivement les cernes ou les poches.</p>
+            <p class="price">Prix annoncé au lancement</p>
+            <a class="btn" href="#liste">Me prévenir du lancement</a>
           </div>
-          <p class="phase">Posez les patchs sur une peau propre, sous les yeux.</p>
-          <div class="timer-actions">
-            <button class="pill pill-fill" type="button" data-timer="start">Commencer</button>
-            <button class="pill pill-ghost hidden" type="button" data-timer="pause">Pause</button>
-            <button class="pill pill-ghost" type="button" data-timer="reset">Recommencer</button>
+        </article>
+
+        <article class="card">
+          <figure class="frame">
+            <div class="drift">
+              <img src="assets/ui/gloss-macro.jpg" alt="Gros plan d’un brillant à lèvres AMYSH.">
+            </div>
+          </figure>
+          <div class="card-body">
+            <h3>Brillants à lèvres</h3>
+            <p>Une brillance confortable, une lumière proche de la peau, un geste instinctif.</p>
+            <ul>
+              <li>La collection couleur de la maison</li>
+              <li>Une texture que l’on pose en un passage</li>
+            </ul>
+            <p class="price">Prix communiqué par la maison</p>
+            <button class="btn" type="button" data-add="Brillants à lèvres">Ajouter au panier</button>
           </div>
-        </div>
+        </article>
+
+        <article class="card">
+          <figure class="frame">
+            <div class="drift">
+              <img src="assets/ui/gloss-apply.jpg" alt="Application d’un brillant à lèvres AMYSH.">
+            </div>
+          </figure>
+          <div class="card-body">
+            <h3>Gloss blush stick</h3>
+            <p>Joues et lèvres, un seul geste, un effet bonne mine.</p>
+            <ul>
+              <li>Format stick</li>
+              <li>Application directe, à estomper du doigt</li>
+            </ul>
+            <p class="price">Prix communiqué par la maison</p>
+            <button class="btn" type="button" data-add="Gloss blush stick">Ajouter au panier</button>
+          </div>
+        </article>
+
+        <article class="card">
+          <figure class="powder">
+            <span>Peau Libre</span>
+          </figure>
+          <div class="card-body">
+            <h3>Peau Libre</h3>
+            <p>Poudre libre pour fixer et matifier en douceur.</p>
+            <ul>
+              <li>Un fini léger, sans masque</li>
+              <li>Le geste du matin, après le teint</li>
+            </ul>
+            <p class="price">Prix communiqué par la maison</p>
+            <button class="btn" type="button" data-add="Peau Libre">Ajouter au panier</button>
+          </div>
+        </article>
       </div>
     </section>
 
-    <section class="editorial" id="couleur">
-      <figure>
-        <img src="assets/gloss-apply.jpg" width="3413" height="5120" alt="Application d’un brillant à lèvres Amysh Cosmetics.">
+    <section class="story" id="histoire">
+      <figure class="frame">
+        <div class="drift">
+          <img src="assets/ui/bag-hand.jpg" alt="Main tenant le sac blanc AMYSH, anses bordeaux.">
+        </div>
       </figure>
-      <div class="editorial-copy" data-aos="fade-up">
-        <p class="eyebrow">La couleur</p>
-        <h2>Là où la maison a commencé.</h2>
-        <p>Avant le soin du regard, il y a eu les blushs. Les brillants à lèvres prolongent cette lumière : une texture proche de la peau, un geste instinctif.</p>
+      <div class="story-copy">
+        <h2>Notre histoire</h2>
+        <p>AMYSH est née d’un besoin très simple : se maquiller le matin, vite, sans se compliquer la vie.</p>
+        <p>J’avais la peau sensible, et beaucoup de maquillages ne lui convenaient pas. Je cherchais des produits faciles à appliquer, faciles à utiliser tous les matins, et qui respectent ma peau.</p>
+        <p>Je n’ai pas trouvé exactement ça. Alors j’ai créé ma marque : un maquillage végan, non testé sur les animaux et sans aucune trace animale, pour toutes les femmes qui veulent un résultat naturel avec quelques gestes.</p>
+        <p>Les brillants à lèvres, le gloss blush stick et la poudre Peau Libre ont ouvert la voie. En décembre, les premiers patchs yeux complètent la routine.</p>
+        <p class="sign">La fondatrice</p>
       </div>
     </section>
 
-    <section class="band tight">
-      <div class="band-head" data-aos="fade-up">
-        <div>
-          <p class="eyebrow">Brillants à lèvres</p>
-          <h2>La lumière, de près.</h2>
-        </div>
-        <div class="rail-nav">
-          <button type="button" data-prev aria-label="Portrait précédent">←</button>
-          <button type="button" data-next aria-label="Portrait suivant">→</button>
-        </div>
-      </div>
-      <div class="swiper product-swiper" data-kind="portrait" aria-label="Portraits couleur">
-        <div class="swiper-wrapper">
-          <div class="swiper-slide">
-            <button class="shot portrait" type="button" data-full="assets/gloss-trio.jpg" data-alt="Trois brillants à lèvres Amysh Cosmetics tenus près du visage.">
-              <img src="assets/gloss-trio.jpg" alt="">
-              <span>La collection</span>
-            </button>
-          </div>
-          <div class="swiper-slide">
-            <button class="shot portrait" type="button" data-full="assets/gloss-open.jpg" data-alt="Ouverture d’un brillant à lèvres rose Amysh Cosmetics.">
-              <img src="assets/gloss-open.jpg" alt="">
-              <span>Le geste</span>
-            </button>
-          </div>
-          <div class="swiper-slide">
-            <button class="shot portrait" type="button" data-full="assets/gloss-macro.jpg" data-alt="Gros plan d’un brillant à lèvres rose Amysh Cosmetics.">
-              <img src="assets/gloss-macro.jpg" alt="">
-              <span>La texture</span>
-            </button>
-          </div>
-        </div>
-        <div class="swiper-pagination"></div>
-      </div>
-    </section>
-
-    <section class="band films" id="films">
-      <div class="band-head" data-aos="fade-up">
-        <div>
-          <p class="eyebrow">En mouvement</p>
-          <h2>Regarder le geste.</h2>
-        </div>
-      </div>
-      <div class="film-row">
-        <figure class="film" data-aos="fade-up">
-          <video controls playsinline muted loop preload="metadata" poster="assets/still-ice.jpg">
-            <source src="assets/film-a.mp4" type="video/mp4">
-          </video>
-        </figure>
-        <figure class="film" data-aos="fade-up" data-aos-delay="100">
-          <video controls playsinline muted loop preload="metadata" poster="assets/gloss-apply.jpg">
-            <source src="assets/film-b.mp4" type="video/mp4">
-          </video>
-        </figure>
-      </div>
-    </section>
-
-    <section class="band" id="maison">
-      <div class="band-head" data-aos="fade-up">
-        <div>
-          <p class="eyebrow">La maison</p>
-          <h2>Née le 10 mai 2025.</h2>
-        </div>
-        <div class="rail-nav">
-          <button type="button" data-prev aria-label="Chapitre précédent">←</button>
-          <button type="button" data-next aria-label="Chapitre suivant">→</button>
-        </div>
-      </div>
-      <div class="swiper product-swiper" data-kind="story" aria-label="Histoire de la maison">
-        <div class="swiper-wrapper">
-          <div class="swiper-slide">
-            <article class="story">
-              <img src="assets/tennis.jpg" alt="Fauteuil de court, sac AMYSH et raquettes.">
-              <div>
-                <b>10.05.2025</b>
-                <p>Naissance de la maison, entre couleur et soin.</p>
-              </div>
-            </article>
-          </div>
-          <div class="swiper-slide">
-            <article class="story">
-              <img src="assets/bag-hand.jpg" alt="Main tenant le sac blanc AMYSH, anses bordeaux.">
-              <div>
-                <b>France</b>
-                <p>Les blushs d’abord, auprès d’une clientèle française.</p>
-              </div>
-            </article>
-          </div>
-          <div class="swiper-slide">
-            <article class="story">
-              <img src="assets/mosaic.jpg" alt="Planche de visuels produit AMYSH.">
-              <div>
-                <b>Sénégal</b>
-                <p>Des commandes, une représentante, un lien qui grandit.</p>
-              </div>
-            </article>
-          </div>
-          <div class="swiper-slide">
-            <article class="story">
-              <img src="assets/ice-bowl.jpg" alt="Sachets AMYSH dans la glace.">
-              <div>
-                <b>12.2026</b>
-                <p>Première prise de parole autour du regard.</p>
-              </div>
-            </article>
-          </div>
-        </div>
-        <div class="swiper-pagination"></div>
-      </div>
-    </section>
-
-    <section class="launch" id="senegal">
-      <div class="launch-lockup" data-aos="fade-up">
-        <p class="eyebrow">Sénégal</p>
-        <h2>12.2026</h2>
-        <p>Une première prise de parole, autour du soin du regard. Des créatrices et créateurs dont l’univers touche à la beauté, au lifestyle et au bien-être.</p>
-      </div>
-      <div class="band-head" data-aos="fade-up">
-        <h3>Quatre façons d’en parler.</h3>
-        <div class="rail-nav">
-          <button type="button" data-prev aria-label="Format précédent">←</button>
-          <button type="button" data-next aria-label="Format suivant">→</button>
-        </div>
-      </div>
-      <div class="swiper product-swiper" data-kind="collab" aria-label="Formats de collaboration">
-        <div class="swiper-wrapper">
-          <div class="swiper-slide"><article class="collab-card"><em>01</em><h3>Découverte</h3><p>Présenter le packaging, l’univers et le produit. Un unboxing clair, à hauteur des mains.</p></article></div>
-          <div class="swiper-slide"><article class="collab-card"><em>02</em><h3>Retour sincère</h3><p>Tester, puis raconter l’expérience réelle. Sans script figé, sans effet annoncé.</p></article></div>
-          <div class="swiper-slide"><article class="collab-card"><em>03</em><h3>Routine</h3><p>Glisser les patchs dans un rituel déjà là, et montrer simplement l’application.</p></article></div>
-          <div class="swiper-slide"><article class="collab-card"><em>04</em><h3>Stories ou live</h3><p>Répondre aux questions et orienter vers les informations de commande.</p></article></div>
-        </div>
-        <div class="swiper-pagination"></div>
-      </div>
-    </section>
-
-    <section class="band contact" id="ecrire">
-      <div class="contact-copy" data-aos="fade-up">
-        <p class="eyebrow">Écrire</p>
-        <h2>Parlons collaboration.</h2>
-        <p>Créatrices, créateurs, ou simplement curieuses du lancement : la maison échange formats, calendrier et modalités.</p>
-      </div>
-      <form id="ecrire-form" data-aos="fade-up" data-aos-delay="80" novalidate>
-        <div class="form-row">
-          <label>Nom
-            <input name="name" type="text" autocomplete="name" required>
-          </label>
-          <label>Email
-            <input name="email" type="email" autocomplete="email" required>
-          </label>
-        </div>
-        <div class="form-row">
-          <label>Ville
-            <input name="city" type="text" autocomplete="address-level2">
-          </label>
-          <label>Intention
-            <select name="intent" required>
-              <option value="">Choisir</option>
-              <option>Collaboration créateur</option>
-              <option>Être prévenu du lancement</option>
-              <option>Question sur le soin</option>
-            </select>
-          </label>
-        </div>
-        <label>Message
-          <textarea name="message" required placeholder="Votre univers, le format qui vous appelle, ou simplement bonjour."></textarea>
-        </label>
-        <label class="hp" aria-hidden="true">Société
-          <input name="company" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
-        </label>
-        <p class="error" role="alert"></p>
-        <button class="pill pill-fill" type="submit">Préparer le message</button>
-        <p class="form-note">Le message est composé ici, prêt à copier. Reliez-le ensuite à l’adresse de la maison.</p>
+    <section class="wait" id="liste">
+      <h2>Liste d’attente : patchs yeux</h2>
+      <p>Lancement en décembre. Inscris-toi pour être prévenue en premier.</p>
+      <form id="wait-form" novalidate>
+        <label class="sr" for="email">Ton e-mail</label>
+        <input id="email" name="email" type="email" autocomplete="email" placeholder="Ton e-mail" required>
+        <button class="btn" type="submit">Je m’inscris</button>
+        <p class="form-error" role="alert"></p>
       </form>
-      <div class="success hidden" role="status">
-        <h3>Le message est prêt.</h3>
-        <p>Copiez-le et envoyez-le à la maison. Rien n’a été transmis automatiquement.</p>
+      <p class="form-note">Le message est préparé ici. Rien n’est envoyé automatiquement.</p>
+      <div class="form-success hidden" role="status">
+        <h3>C’est noté.</h3>
+        <p>Copie ce message et envoie-le à la maison. Rien n’a été transmis automatiquement.</p>
         <pre></pre>
-        <div class="hero-actions">
-          <button class="pill pill-fill" type="button" data-copy>Copier le message</button>
-          <button class="pill pill-ghost" type="button" data-again>Écrire un autre message</button>
-        </div>
+        <button class="btn" type="button" data-copy>Copier</button>
       </div>
     </section>
   </main>
 
-  <footer>
-    <a class="footer-word" href="#contenu"><img src="assets/logo.png" alt="AMYSH"></a>
-    <p>Un moment pour soi, en 15 minutes.<br>Beauté végane · Depuis le 10 mai 2025 · France &amp; Sénégal</p>
+  <footer id="contact">
+    <div class="footer-grid">
+      <div>
+        <img class="footer-logo" src="assets/logo.png" alt="AMYSH">
+        <p>Maquillage végan, non testé sur les animaux.</p>
+      </div>
+      <div>
+        <h2>Boutique</h2>
+        <a href="#produits">Brillants à lèvres</a>
+        <a href="#produits">Gloss blush stick</a>
+        <a href="#produits">Peau Libre</a>
+        <a href="#liste">Patchs yeux</a>
+      </div>
+      <div>
+        <h2>Infos</h2>
+        <p>Livraison, retours et mentions légales seront précisés à l’ouverture de la boutique.</p>
+      </div>
+      <div>
+        <h2>Contact</h2>
+        <a href="#liste">Écrire à la maison</a>
+        <p>Les adresses et les comptes seront partagés par la maison.</p>
+      </div>
+    </div>
   </footer>
 
-  <dialog class="lightbox">
-    <div class="lightbox-inner">
-      <button class="lightbox-close" type="button" aria-label="Fermer">×</button>
-      <img alt="">
-      <p></p>
+  <aside class="drawer" hidden>
+    <div class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="panier-title">
+      <header>
+        <h2 id="panier-title">Panier</h2>
+        <button type="button" data-close aria-label="Fermer le panier">×</button>
+      </header>
+      <ul class="drawer-list"></ul>
+      <p class="drawer-empty">Ton panier est vide.</p>
+      <p class="drawer-note">Une demande, pas un paiement. La maison confirme le prix et l’envoi.</p>
+      <pre class="drawer-preview hidden"></pre>
+      <button class="btn" type="button" data-prepare>Préparer ma demande</button>
     </div>
-  </dialog>
+  </aside>
 
-  <script src="https://cdn.jsdelivr.net/npm/typed.js@2.1.0/dist/typed.umd.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@studio-freight/lenis@1.0.42/dist/lenis.min.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>
