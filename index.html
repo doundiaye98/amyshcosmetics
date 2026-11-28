@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>AMYSH Cosmétiques — Un maquillage simple pour tous les matins</title>
   <meta name="description" content="AMYSH, maquillage végan, non testé sur les animaux. Brillants à lèvres, gloss blush stick, poudre Peau Libre, et les patchs yeux en décembre 2026.">
-  <meta name="theme-color" content="#f6f1eb">
+  <meta name="theme-color" content="#f6eef2">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
@@ -21,18 +21,19 @@
 
   <header class="nav">
     <div class="nav-inner">
-      <a class="logo" href="#contenu"><img src="assets/logo.png" alt="AMYSH"></a>
+      <button class="burger" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="menu">
+        <span></span>
+      </button>
       <nav class="nav-links" aria-label="Principal">
         <a href="#produits">Produits</a>
         <a href="#histoire">Notre histoire</a>
         <a href="#liste">Liste d’attente</a>
         <a href="#contact">Contact</a>
       </nav>
-      <button class="bag-btn" type="button" aria-haspopup="dialog">
-        Panier <span data-count>(0)</span>
-      </button>
-      <button class="burger" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="menu">
-        <span></span>
+      <a class="logo" href="#contenu"><img src="assets/logo.png" alt="AMYSH"></a>
+      <button class="bag-btn" type="button" aria-label="Panier" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8zm3 0V6a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+        <span data-count>(0)</span>
       </button>
     </div>
   </header>
@@ -46,17 +47,13 @@
 
   <main id="contenu">
     <section class="hero">
+      <img class="hero-bg" src="assets/ui/gloss-open.jpg" width="1200" height="1800" alt="Brillant à lèvres AMYSH ouvert, tenu près du visage.">
       <div class="hero-copy">
         <p class="eyebrow">Maquillage végan · Non testé sur les animaux</p>
         <h1>Un maquillage simple pour tous les matins.</h1>
         <p class="lede">Des produits faciles à appliquer, rapides, pensés pour les peaux sensibles.</p>
         <a class="btn" href="#produits">Découvrir les produits</a>
       </div>
-      <figure class="frame hero-photo">
-        <div class="drift">
-          <img src="assets/ui/gloss-open.jpg" width="1200" height="1800" alt="Brillant à lèvres AMYSH ouvert, tenu près du visage.">
-        </div>
-      </figure>
     </section>
 
     <section class="promises" aria-label="Les promesses de la maison">
@@ -192,6 +189,16 @@
         <p>Je n’ai pas trouvé exactement ça. Alors j’ai créé ma marque : un maquillage végan, non testé sur les animaux et sans aucune trace animale, pour toutes les femmes qui veulent un résultat naturel avec quelques gestes.</p>
         <p>Les brillants à lèvres, le gloss blush stick et la poudre Peau Libre ont ouvert la voie. En décembre, les premiers patchs yeux complètent la routine.</p>
         <p class="sign">La fondatrice</p>
+      </div>
+    </section>
+
+    <section class="films" aria-label="Films">
+      <div class="films-inner">
+        <h2>Films</h2>
+        <div class="film-grid">
+          <video class="film-portrait" src="assets/film-a.mp4" controls playsinline preload="metadata"></video>
+          <video class="film-wide" src="assets/film-b.mp4" controls playsinline preload="metadata"></video>
+        </div>
       </div>
     </section>
 
