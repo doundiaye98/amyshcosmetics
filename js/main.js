@@ -8,12 +8,26 @@
   const preview = document.querySelector(".drawer-preview");
   const counts = document.querySelectorAll("[data-count]");
   const KEY = "amysh-panier";
+  const CONSENT = "amysh-confidentialite";
+  const consent = () => {
+    try { return localStorage.getItem(CONSENT); }
+    catch { return null; }
+  };
+  let memory = null;
 
   const read = () => {
+    if (consent() !== "accepte") return memory || [];
     try { return JSON.parse(localStorage.getItem(KEY)) || []; }
     catch { return []; }
   };
-  const write = (items) => localStorage.setItem(KEY, JSON.stringify(items));
+  const write = (items) => {
+    if (consent() === "accepte") {
+      try { localStorage.setItem(KEY, JSON.stringify(items)); } catch { /* lecture seule */ }
+      memory = null;
+      return;
+    }
+    memory = items;
+  };
 
   const paint = () => {
     const items = read();
@@ -105,30 +119,99 @@
   window.addEventListener("resize", setChrome);
   window.addEventListener("scroll", onScroll, { passive: true });
 
+  const bindCopy = (success) => {
+    success.querySelector("[data-copy]").addEventListener("click", async () => {
+      const button = success.querySelector("[data-copy]");
+      try {
+        await navigator.clipboard.writeText(success.querySelector("pre").textContent);
+        button.textContent = "Copié";
+      } catch {
+        button.textContent = "Sélectionne le texte";
+      }
+    });
+  };
+
   const form = document.querySelector("#wait-form");
-  const error = document.querySelector(".form-error");
-  const success = document.querySelector(".form-success");
-  form.addEventListener("submit", (event) => {
-    event.preventDefault();
-    const email = form.email.value.trim();
-    if (!email.includes("@")) {
-      error.textContent = "Indique un e-mail valide.";
-      return;
-    }
-    error.textContent = "";
-    success.querySelector("pre").textContent = `Liste d’attente patchs yeux\nE-mail : ${email}`;
-    form.classList.add("hidden");
-    success.classList.remove("hidden");
-  });
-  success.querySelector("[data-copy]").addEventListener("click", async () => {
-    const button = success.querySelector("[data-copy]");
-    try {
-      await navigator.clipboard.writeText(success.querySelector("pre").textContent);
-      button.textContent = "Copié";
-    } catch {
-      button.textContent = "Sélectionne le texte";
-    }
-  });
+  if (form) {
+    const error = document.querySelector(".form-error");
+    const success = document.querySelector(".form-success");
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const email = form.email.value.trim();
+      if (!email.includes("@")) {
+        error.textContent = "Indique un e-mail valide.";
+        return;
+      }
+      error.textContent = "";
+      success.querySelector("pre").textContent = `Liste d’attente patchs yeux\nE-mail : ${email}`;
+      form.classList.add("hidden");
+      success.classList.remove("hidden");
+    });
+    bindCopy(success);
+  }
+
+  const contact = document.querySelector("#contact-form");
+  if (contact) {
+    const error = contact.querySelector(".form-error");
+    const success = document.querySelector(".form-success");
+    contact.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const name = contact.elements.namedItem("name").value.trim();
+      const email = contact.elements.email.value.trim();
+      const message = contact.elements.message.value.trim();
+      if (!name || !email.includes("@") || !message) {
+        error.textContent = "Indique ton nom, un e-mail valide et un message.";
+        return;
+      }
+      error.textContent = "";
+      success.querySelector("pre").textContent = `Message pour AMYSHCOSMETICS\nNom : ${name}\nE-mail : ${email}\n\n${message}`;
+      contact.classList.add("hidden");
+      success.classList.remove("hidden");
+    });
+    bindCopy(success);
+  }
 
   paint();
+
+  const legal = document.querySelector("#legal");
+  if (legal) {
+    const openLegal = () => {
+      if (!legal.open) legal.showModal();
+    };
+    const closeLegal = () => {
+      if (legal.open) legal.close();
+    };
+    document.querySelectorAll("[data-legal]").forEach((button) => {
+      button.addEventListener("click", openLegal);
+    });
+    legal.querySelector("[data-legal-close]").addEventListener("click", closeLegal);
+    legal.addEventListener("cancel", (event) => {
+      event.preventDefault();
+      closeLegal();
+    });
+    legal.addEventListener("click", (event) => {
+      if (event.target === legal) closeLegal();
+    });
+  }
+
+  const privacy = document.querySelector("#privacy");
+  if (privacy) {
+    const hidePrivacy = () => { privacy.hidden = true; };
+    const choose = (value) => {
+      try { localStorage.setItem(CONSENT, value); }
+      catch { /* le bandeau se ferme quand même */ }
+      if (value === "refuse") {
+        memory = [];
+        try { localStorage.removeItem(KEY); } catch { /* déjà vide */ }
+        paint();
+      } else if (memory) {
+        write(memory);
+      }
+      hidePrivacy();
+    };
+    if (!consent()) privacy.hidden = false;
+    privacy.querySelectorAll("[data-privacy]").forEach((button) => {
+      button.addEventListener("click", () => choose(button.dataset.privacy));
+    });
+  }
 })();
