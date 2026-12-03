@@ -112,8 +112,6 @@
   const setChrome = () => {
     const bottom = Math.ceil(nav.getBoundingClientRect().bottom);
     document.documentElement.style.setProperty("--chrome", `${Math.max(bottom, nav.offsetHeight)}px`);
-    const bar = document.querySelector(".announce");
-    if (bar) document.documentElement.style.setProperty("--bar", `${bar.offsetHeight}px`);
   };
   const onScroll = () => nav.classList.toggle("scrolled", window.scrollY > 8);
   setChrome();
@@ -166,7 +164,7 @@
         return;
       }
       error.textContent = "";
-      success.querySelector("pre").textContent = `Message pour AMYSHCOSMETICS\nNom : ${name}\nE-mail : ${email}\n\n${message}`;
+      success.querySelector("pre").textContent = `Message pour AMYSH COSMETICS\nNom : ${name}\nE-mail : ${email}\n\n${message}`;
       contact.classList.add("hidden");
       success.classList.remove("hidden");
     });
