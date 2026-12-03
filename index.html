@@ -48,128 +48,101 @@
   <main id="contenu">
     <section class="hero" aria-label="Film d’ouverture">
       <video class="hero-video" src="assets/film-a.mp4" autoplay muted loop playsinline poster="assets/ui/gloss-open.jpg"></video>
-      <div class="hero-copy">
+      <div class="hero-copy in">
         <h1>Votre rituel du matin.</h1>
-        <p class="lede">Un maquillage simple, végan, pensé pour les peaux sensibles.</p>
-        <div class="hero-actions">
-          <a class="btn" href="#produits">Découvrir les produits</a>
-          <a class="btn btn-ghost" href="#histoire">Notre histoire</a>
+        <p>Un maquillage simple, végan, pensé pour les peaux sensibles.</p>
+        <div class="btns">
+          <a class="btn w" href="#produits">Acheter maintenant</a>
+          <a class="btn o" href="#histoire">Notre histoire</a>
         </div>
       </div>
     </section>
 
-    <section class="launch">
-      <p class="kicker">Décembre</p>
-      <h2>Les patchs yeux arrivent.</h2>
-      <p>Un regard reposé en quinze minutes. Inscris-toi, tu seras prévenue en premier.</p>
-      <p class="honest">AMYSH COSMETICS ne promet pas de faire disparaître définitivement les cernes ou les poches.</p>
-      <a class="btn" href="#liste">Me prévenir du lancement</a>
+    <section class="promo">
+      <div class="wrap split">
+        <img src="assets/ui/still-ice.jpg" alt="Patchs yeux AMYSH COSMETICS avec sachet de glace">
+        <div>
+          <p class="tag">Décembre</p>
+          <h2>Les patchs yeux arrivent.</h2>
+          <p>Un regard reposé en quinze minutes. Caféine, acide hyaluronique, collagène et peptides.</p>
+          <p>Inscris-toi, tu seras prévenue en premier.</p>
+          <p class="note">AMYSH COSMETICS ne promet pas de faire disparaître définitivement les cernes ou les poches.</p>
+          <div class="btns"><a class="btn d" href="#liste">Me prévenir du lancement</a></div>
+        </div>
+      </div>
     </section>
 
     <section class="shop" id="produits">
-      <header class="shop-head">
-        <p class="kicker">Nos produits</p>
-        <h2>Découvrez nos essentiels.</h2>
-      </header>
+      <div class="wrap">
+        <header class="head">
+          <div><p class="tag">Nos essentiels</p><h2>Découvrez nos essentiels.</h2></div>
+          <a href="#produits">Voir tout</a>
+        </header>
       <div class="grid">
         <article class="card">
-          <figure class="frame">
-            <div class="drift">
-              <img src="assets/ui/still-ice.jpg" alt="Sac AMYSH COSMETICS, patchs hydrogel et verre de glace.">
-            </div>
+          <figure class="pic">
             <span class="badge">Décembre</span>
+            <img src="assets/ui/still-ice.jpg" alt="Patchs yeux AMYSH COSMETICS">
           </figure>
-          <div class="card-body">
-            <p class="cat">Soin</p>
-            <h3>Patchs yeux</h3>
-            <p>Quinze minutes de pose. Un regard reposé, une peau hydratée.</p>
-            <p class="meta">Une paire · caféine, acide hyaluronique, collagène, peptides</p>
-            <p class="honest">Sans promesse de faire disparaître les cernes ou les poches.</p>
-            <p class="price">Prix au lancement</p>
-            <a class="btn" href="#liste">Me prévenir</a>
-          </div>
+          <small>Soin</small>
+          <h3>Patchs yeux</h3>
+          <p>Quinze minutes de pose. Un regard reposé, une peau hydratée.</p>
+          <div class="row"><span>Prix au lancement</span><a href="#liste">Me prévenir</a></div>
         </article>
 
         <article class="card">
-          <figure class="frame">
-            <div class="drift">
-              <img src="assets/ui/gloss-macro.jpg" alt="Gros plan d’un brillant à lèvres AMYSH COSMETICS.">
-            </div>
-          </figure>
-          <div class="card-body">
-            <p class="cat">Lèvres</p>
-            <h3>Brillants à lèvres</h3>
-            <p>Une brillance confortable, une lumière proche de la peau.</p>
-            <p class="meta">Posé en un seul passage</p>
-            <p class="price">Prix communiqué par la maison</p>
-            <button class="btn" type="button" data-add="Brillants à lèvres">Ajouter au panier</button>
-          </div>
+          <figure class="pic"><img src="assets/ui/gloss-macro.jpg" alt="Brillant à lèvres AMYSH COSMETICS"><img src="assets/ui/gloss-apply.jpg" alt=""></figure>
+          <small>Lèvres</small>
+          <h3>Brillants à lèvres</h3>
+          <p>Une brillance confortable, une lumière proche de la peau.</p>
+          <div class="row"><span>Prix communiqué</span><button type="button" data-add="Brillants à lèvres">Ajouter au panier</button></div>
         </article>
 
         <article class="card">
-          <figure class="frame">
-            <div class="drift">
-              <img src="assets/ui/gloss-apply.jpg" alt="Application d’un brillant à lèvres AMYSH COSMETICS.">
-            </div>
-          </figure>
-          <div class="card-body">
-            <p class="cat">Teint</p>
-            <h3>Gloss blush stick</h3>
-            <p>Joues et lèvres. Un geste, un effet bonne mine.</p>
-            <p class="meta">Stick · à estomper du doigt</p>
-            <p class="price">Prix communiqué par la maison</p>
-            <button class="btn" type="button" data-add="Gloss blush stick">Ajouter au panier</button>
-          </div>
+          <figure class="pic"><img src="assets/ui/gloss-apply.jpg" alt="Application du gloss blush stick"><img src="assets/ui/gloss-open.jpg" alt=""></figure>
+          <small>Teint</small>
+          <h3>Gloss blush stick</h3>
+          <p>Joues et lèvres. Un geste, un effet bonne mine.</p>
+          <div class="row"><span>Prix communiqué</span><button type="button" data-add="Gloss blush stick">Ajouter au panier</button></div>
         </article>
 
         <article class="card">
-          <figure class="powder">
-            <span>Peau Libre</span>
-          </figure>
-          <div class="card-body">
-            <p class="cat">Teint</p>
-            <h3>Peau Libre</h3>
-            <p>Une poudre libre pour fixer, sans masquer la peau.</p>
-            <p class="meta">Le geste juste après le teint</p>
-            <p class="price">Prix communiqué par la maison</p>
-            <button class="btn" type="button" data-add="Peau Libre">Ajouter au panier</button>
-          </div>
+          <figure class="pic"><img src="assets/ui/gloss-trio.jpg" alt="Collection teint AMYSH COSMETICS"></figure>
+          <small>Teint</small>
+          <h3>Peau Libre</h3>
+          <p>Une poudre libre pour fixer, sans masquer la peau.</p>
+          <div class="row"><span>Prix communiqué</span><button type="button" data-add="Peau Libre">Ajouter au panier</button></div>
         </article>
+      </div>
       </div>
     </section>
 
-    <section class="promises" aria-label="Les promesses de la maison">
-      <article>
-        <h2>100 % végan</h2>
-        <p>Aucun ingrédient d’origine animale.</p>
-      </article>
-      <article>
-        <h2>Sans test animal</h2>
-        <p>Ni le produit fini, ni les ingrédients.</p>
-      </article>
-      <article>
-        <h2>Peau sensible</h2>
-        <p>Des formules pensées pour elle.</p>
-      </article>
-      <article>
-        <h2>Chaque matin</h2>
-        <p>Quelques gestes, un résultat naturel.</p>
-      </article>
+    <section>
+      <div class="wrap vals" aria-label="Les promesses de la maison">
+        <div><h3>100 % végan</h3><p>Aucun ingrédient d’origine animale.</p></div>
+        <div><h3>Sans test animal</h3><p>Ni le produit fini, ni les ingrédients.</p></div>
+        <div><h3>Peau sensible</h3><p>Des formules pensées pour elle.</p></div>
+        <div><h3>Chaque matin</h3><p>Quelques gestes, un résultat naturel.</p></div>
+      </div>
     </section>
 
-    <section class="story" id="histoire">
-      <figure class="frame">
-        <div class="drift">
-          <img src="assets/ui/bag-hand.jpg" alt="Main tenant le sac blanc AMYSH COSMETICS, anses bordeaux.">
+    <section class="philo" id="histoire">
+      <div class="wrap">
+        <p class="tag">Notre histoire</p>
+        <h2>Se maquiller, simplement.</h2>
+        <p>AMYSH COSMETICS est née d’un matin trop pressé, et d’une peau sensible. Je voulais un maquillage facile à reprendre chaque jour, sans routine compliquée. Alors je l’ai créé : végan, non testé sur les animaux, un résultat naturel en quelques passages.</p>
+        <a class="btn d" href="#liste">Rejoindre la liste</a>
+      </div>
+    </section>
+
+    <section class="story-photo">
+      <div class="wrap split">
+        <img src="assets/ui/bag-hand.jpg" alt="Main tenant le sac blanc AMYSH COSMETICS">
+        <div>
+          <p class="tag">L’essentiel</p>
+          <h2>Le rituel tient en quelques gestes.</h2>
+          <p>Les brillants à lèvres, le gloss blush stick et Peau Libre ouvrent la voie à un maquillage naturel. En décembre, les patchs yeux complètent le rituel.</p>
         </div>
-      </figure>
-      <div class="story-copy">
-        <p class="kicker">Notre histoire</p>
-        <h2 class="spread">Se maquiller, simplement.</h2>
-        <p>AMYSH COSMETICS est née d’un matin trop pressé, et d’une peau sensible. Je voulais un maquillage facile à reprendre chaque jour, sans routine compliquée.</p>
-        <p>Je ne l’ai pas trouvé. Alors je l’ai créé : végan, non testé sur les animaux, sans trace animale. Un résultat naturel, en quelques passages.</p>
-        <p>Les brillants à lèvres, le gloss blush stick et Peau Libre ont ouvert la voie. En décembre, les patchs yeux complètent le rituel.</p>
-        <p class="sign">La fondatrice</p>
       </div>
     </section>
 
@@ -178,42 +151,54 @@
     </section>
 
     <section class="wait" id="liste">
-      <p class="kicker">Liste d’attente</p>
-      <h2>Les patchs yeux.</h2>
-      <p>Lancement en décembre. Laisse ton e-mail, la maison te prévient en premier.</p>
-      <form id="wait-form" novalidate>
-        <label class="sr" for="email">Ton e-mail</label>
-        <input id="email" name="email" type="email" autocomplete="email" placeholder="Ton e-mail" required>
-        <button class="btn" type="submit">Je m’inscris</button>
-        <p class="form-error" role="alert"></p>
-      </form>
-      <p class="form-note">Le message est préparé ici. Rien n’est envoyé automatiquement.</p>
-      <div class="form-success hidden" role="status">
-        <h3>C’est noté.</h3>
-        <p>Copie ce message et envoie-le à la maison. Rien n’a été transmis automatiquement.</p>
-        <pre></pre>
-        <button class="btn" type="button" data-copy>Copier</button>
+      <div class="wrap">
+        <p class="tag">Liste d’attente</p>
+        <h2>Les patchs yeux.</h2>
+        <p>Lancement en décembre. Laisse ton e-mail, la maison te prévient en premier.</p>
+        <form id="wait-form" novalidate>
+          <label class="sr" for="email">Ton e-mail</label>
+          <input id="email" name="email" type="email" autocomplete="email" placeholder="Ton e-mail" required>
+          <button class="btn d" type="submit">Je m’inscris</button>
+          <p class="form-error" role="alert"></p>
+        </form>
+        <p class="form-note">Le message est préparé ici. Rien n’est envoyé automatiquement.</p>
+        <div class="form-success hidden" role="status"><h3>C’est noté.</h3><p>Copie ce message et envoie-le à la maison.</p><pre></pre><button class="btn d" type="button" data-copy>Copier</button></div>
       </div>
     </section>
   </main>
 
   <footer id="contact">
     <div class="footer-inner">
+      <div class="footer-brand">
         <p class="footer-logo"><span>AMYSH</span><span>COSMETICS</span></p>
-      <p class="footer-tag">Prenez soin de votre matin.<br>Maquillage végan, non testé sur les animaux.</p>
-      <nav class="footer-nav" aria-label="Boutique">
+        <p class="footer-tag">Prenez soin de votre matin.<br>Maquillage végan, non testé sur les animaux.</p>
+      </div>
+
+      <nav class="footer-column" aria-label="Boutique">
+        <h3>Boutique</h3>
         <a href="#produits">Brillants à lèvres</a>
         <a href="#produits">Gloss blush stick</a>
         <a href="#produits">Peau Libre</a>
         <a href="#liste">Patchs yeux</a>
       </nav>
-      <div class="footer-actions">
-        <a class="footer-write" href="contact.html">Écrire à la maison</a>
-        <a class="social" href="https://www.instagram.com/amyshcosmetics" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.5" cy="6.5" r="1.1" fill="currentColor"/></svg>Instagram</a>
-        <a class="social" href="https://www.tiktok.com/@amyshcosmetics" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.27 6.27 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.18 8.18 0 0 0 4.77 1.52V6.76a4.85 4.85 0 0 1-1-.07z"/></svg>TikTok</a>
+
+      <nav class="footer-column" aria-label="Maison">
+        <h3>Maison</h3>
+        <a href="#histoire">Notre histoire</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+
+      <nav class="footer-column" aria-label="Réseaux sociaux">
+        <h3>Suivre</h3>
+        <a class="social" href="https://www.instagram.com/amyshcosmetics" target="_blank" rel="noopener noreferrer">Instagram</a>
+        <a class="social" href="https://www.tiktok.com/@amyshcosmetics" target="_blank" rel="noopener noreferrer">TikTok</a>
+      </nav>
+
+      <div class="footer-bottom">
+        <p>© 2026 AMYSH COSMETICS</p>
+        <p>Livraison et retours seront précisés à l’ouverture de la boutique.</p>
+        <button class="footer-legal" type="button" data-legal>Mentions légales</button>
       </div>
-      <p class="footer-note">Livraison et retours seront précisés à l’ouverture de la boutique.</p>
-      <button class="footer-legal" type="button" data-legal>Mentions légales</button>
     </div>
   </footer>
 
