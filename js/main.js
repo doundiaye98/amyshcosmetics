@@ -113,7 +113,18 @@
     const bottom = Math.ceil(nav.getBoundingClientRect().bottom);
     document.documentElement.style.setProperty("--chrome", `${Math.max(bottom, nav.offsetHeight)}px`);
   };
-  const onScroll = () => nav.classList.toggle("scrolled", window.scrollY > 8);
+  const heroVideo = document.querySelector(".hero-video");
+  if (heroVideo && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    heroVideo.removeAttribute("autoplay");
+    heroVideo.pause();
+  }
+
+  const onScroll = () => {
+    if (document.body.classList.contains("subpage")) return;
+    const hero = document.querySelector(".hero");
+    const limit = hero ? Math.max(80, hero.offsetHeight - 90) : 80;
+    nav.classList.toggle("scrolled", window.scrollY > limit);
+  };
   setChrome();
   onScroll();
   window.addEventListener("resize", setChrome);
