@@ -164,7 +164,7 @@
   const contact = document.querySelector("#contact-form");
   if (contact) {
     const error = contact.querySelector(".form-error");
-    const success = document.querySelector(".form-success");
+    const success = contact.querySelector(".form-success");
     contact.addEventListener("submit", (event) => {
       event.preventDefault();
       const name = contact.elements.namedItem("name").value.trim();
@@ -224,5 +224,22 @@
     privacy.querySelectorAll("[data-privacy]").forEach((button) => {
       button.addEventListener("click", () => choose(button.dataset.privacy));
     });
+  }
+
+  const shop = document.querySelector(".shop");
+  if (shop) {
+    if ("IntersectionObserver" in window) {
+      const shopObserver = new IntersectionObserver((entries, observer) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            shop.classList.add("is-visible");
+            observer.unobserve(shop);
+          }
+        });
+      }, { threshold: 0.12 });
+      shopObserver.observe(shop);
+    } else {
+      shop.classList.add("is-visible");
+    }
   }
 })();

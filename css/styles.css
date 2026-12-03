@@ -512,41 +512,26 @@ footer {
   }
 
   .announce {
-    height: 40px;
+    height: 42px;
+    min-height: 42px;
     margin: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 6px 12px;
-    background: #641414;
-    color: #fff;
+    background: #4c050c;
     font-size: 10px;
   }
 
-  .nav {
-    position: absolute;
-    top: 40px;
-    left: 0;
-    right: 0;
-    z-index: 40;
-    height: 64px;
-    background: rgba(255,255,255,.96);
-    color: #641414;
-    border-bottom: 1px solid rgba(26,9,5,.08);
-  }
-
+  .nav,
   .nav.scrolled {
-    position: fixed;
+    position: relative;
     top: 0;
+    height: 65px;
+    min-height: 65px;
+    background: #fff;
   }
 
   .nav-inner {
-    min-height: 64px;
-    height: 64px;
-    display: grid;
+    height: 65px;
+    min-height: 65px;
     grid-template-columns: 64px 1fr 64px;
-    align-items: center;
-    padding: 0 10px;
   }
 
   .burger {
@@ -564,6 +549,7 @@ footer {
   .nav-links { display: none; }
 
   .logo {
+    font-size: 18px;
     grid-column: 2;
     grid-row: 1;
     justify-self: center;
@@ -572,12 +558,11 @@ footer {
     align-items: center;
     gap: 2px;
     color: #641414;
-    font-size: 16px;
     line-height: 1;
   }
 
   .logo span:last-child {
-    font-size: 8px;
+    font-size: 9px;
     letter-spacing: .32em;
   }
 
@@ -596,7 +581,7 @@ footer {
   .nav-panel {
     position: fixed;
     z-index: 39;
-    top: 104px;
+    top: 107px;
     left: 0;
     right: 0;
     bottom: 0;
@@ -627,75 +612,49 @@ footer {
   }
 
   .hero {
+    height: 720px;
+    min-height: 720px;
+    max-height: 720px;
     position: relative;
     width: 100%;
-    height: calc(100svh - 40px);
-    min-height: 620px;
-    max-height: 760px;
     overflow: hidden;
   }
 
   .hero-video {
-    position: absolute;
-    inset: 104px 0 0;
-    width: 100%;
-    height: calc(100% - 104px);
+    inset: 0 0 auto;
+    height: 516px;
   }
 
   .hero::after {
-    inset: 104px 0 0;
+    inset: 0 0 auto;
+    height: 516px;
   }
 
   .hero-copy.in {
-    position: absolute;
-    z-index: 3;
-    left: 0;
-    right: 0;
-    top: 104px;
-    bottom: 0;
-    width: 100%;
-    height: auto;
-    display: flex;
+    top: 390px;
+    bottom: auto;
+    height: 250px;
     align-items: flex-start;
     justify-content: flex-end;
-    padding: 0 20px 28px;
-    text-align: left;
+    padding: 20px 16px 24px;
   }
 
   .hero-copy.in h1 {
-    max-width: 10ch;
-    margin: 0;
-    color: #fff;
-    font-family: "Lato", sans-serif;
-    font-size: 40px;
-    font-weight: 600;
-    line-height: .92;
+    max-width: 11ch;
+    font-size: 34px;
+    line-height: 1.1;
     letter-spacing: -1px;
-    text-transform: uppercase;
   }
 
   .hero-copy.in p {
-    max-width: 28ch;
-    margin: 12px 0 18px;
+    margin: 10px 0 16px;
     color: #fff;
     font-size: 13px;
   }
 
-  .hero-copy.in .btns {
-    width: 100%;
-    gap: 8px;
-  }
-
   .hero-copy.in .btn {
-    min-width: 0;
-    min-height: 46px;
-    flex: 1 1 0;
-    border-radius: 0;
-    font-size: 13px;
+    min-height: 48px;
   }
-
-  .hero-copy.in .btn.w { background: #fff; color: #1a0905; }
-  .hero-copy.in .btn.o { background: transparent; border: 1px solid #fff; color: #fff; }
 
   .promo,
   .story-photo,
@@ -705,24 +664,13 @@ footer {
     padding: 64px 0;
   }
 
-  .wrap { padding-left: 20px; padding-right: 20px; }
-
-  .promo .split,
-  .story-photo .split {
-    display: flex;
-    flex-direction: column;
-    gap: 28px;
-  }
-
   .promo .split img,
   .story-photo .split img {
-    order: -1;
-    border-radius: 0;
+    aspect-ratio: 1 / 1.05;
   }
 
-  .split h2,
   .head h2,
-  .philo h2,
+  .split h2,
   .wait h2 {
     font-size: 34px;
   }
@@ -732,89 +680,92 @@ footer {
   }
 
   .grid {
-    display: flex !important;
-    gap: 12px;
-    overflow-x: auto;
-    padding: 0 20px 12px;
-    margin: 0 -20px;
-    scroll-snap-type: x mandatory;
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px 10px;
+    overflow: visible;
+    margin: 0;
+    padding: 0;
   }
 
   .card {
-    flex: 0 0 82%;
-    scroll-snap-align: start;
+    flex: none;
   }
 
-  .card .pic { border-radius: 0; }
+  .card .pic {
+    aspect-ratio: 4 / 5;
+  }
+
+  .card h3 {
+    font-size: 16px;
+  }
+
+  .card p,
+  .card small,
+  .card .row {
+    font-size: 12px;
+  }
+
+  .card .row {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .card button,
+  .card .row a {
+    width: 100%;
+    min-height: 42px;
+    border-radius: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
 
   .vals {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .philo h2 { font-size: 38px; }
-
-  .look {
-    width: calc(100% - 40px);
-    margin: 64px auto;
-  }
-
-  .wait form { max-width: none; }
-  .wait input,
-  .wait .btn { border-radius: 0; }
-
-  footer {
-    padding: 48px 20px 24px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .footer-inner {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 900px) {
-  .grid,
-  .vals {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .split,
-  .footer-inner {
-    grid-template-columns: 1fr;
-  }
-
-  .promo,
-  .story-photo,
-  .shop,
-  .wait,
-  .philo {
-    padding: 64px 0;
-  }
-
-  .story-photo .split {
-    gap: 32px;
-  }
-
-  .footer-inner {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .footer-brand {
+  .footer-brand,
+  .footer-bottom {
     grid-column: 1 / -1;
   }
-
-  .footer-bottom {
-    grid-template-columns: 1fr;
-  }
 }
+
+/* Animation d'entrée pour le bloc « Découvrez nos essentiels » et ses cartes */
+.shop .head,
+.shop .card {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 700ms cubic-bezier(.22, 1, .36, 1),
+    transform 700ms cubic-bezier(.22, 1, .36, 1);
+}
+
+.shop.is-visible .head {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.shop.is-visible .card {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.shop.is-visible .card:nth-child(1) { transition-delay: 80ms; }
+.shop.is-visible .card:nth-child(2) { transition-delay: 160ms; }
+.shop.is-visible .card:nth-child(3) { transition-delay: 240ms; }
+.shop.is-visible .card:nth-child(4) { transition-delay: 320ms; }
 
 @media (prefers-reduced-motion: reduce) {
-  * {
-    transition: none !important;
-    scroll-behavior: auto;
+  .shop .head,
+  .shop .card {
+    opacity: 1;
+    transform: none;
+    transition: none;
   }
-}
-
-:focus-visible {
-  outline: 2px solid var(--ink);
-  outline-offset: 3px;
 }
