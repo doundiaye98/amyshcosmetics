@@ -250,23 +250,30 @@
     });
   });
 
-  const productTrack = document.querySelector(".product-track");
-  const productViewport = document.querySelector(".product-viewport");
-  document.querySelector(".product-next")?.addEventListener("click", () => {
-    productViewport.scrollBy({ left: productViewport.clientWidth * 0.72, behavior: "smooth" });
-  });
-  document.querySelector(".product-prev")?.addEventListener("click", () => {
-    productViewport.scrollBy({ left: -productViewport.clientWidth * 0.72, behavior: "smooth" });
+  document.querySelectorAll(".product-next").forEach((button) => {
+    button.addEventListener("click", () => {
+      const track = button.closest(".products")?.querySelector(".product-viewport");
+      track?.scrollBy({ left: track.clientWidth * 0.75, behavior: "smooth" });
+    });
   });
 
-  document.querySelectorAll(".carousel-arrows").forEach((arrows) => {
-    const track = arrows.previousElementSibling?.classList?.contains("gallery-track")
-      ? arrows.previousElementSibling
-      : arrows.parentElement?.querySelector(".pack-track, .product-track");
-    const buttons = arrows.querySelectorAll("button");
-    if (buttons.length === 2) {
-      buttons[0].addEventListener("click", () => track?.scrollBy({ left: -track.clientWidth * 0.8, behavior: "smooth" }));
-      buttons[1].addEventListener("click", () => track?.scrollBy({ left: track.clientWidth * 0.8, behavior: "smooth" }));
-    }
+  document.querySelectorAll(".product-prev").forEach((button) => {
+    button.addEventListener("click", () => {
+      const track = button.closest(".products")?.querySelector(".product-viewport");
+      track?.scrollBy({ left: -track.clientWidth * 0.75, behavior: "smooth" });
+    });
   });
+
+  const revealTargets = document.querySelectorAll(".products, .packs, .values, .ingredients, .gallery, .philosophy");
+  if ("IntersectionObserver" in window) {
+    const revealObserver = new IntersectionObserver((entries, observer) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-revealed");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08 });
+    revealTargets.forEach((target) => revealObserver.observe(target));
+  }
 })();
