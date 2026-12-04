@@ -242,4 +242,31 @@
       shop.classList.add("is-visible");
     }
   }
+
+  document.querySelectorAll(".ingredient").forEach((button) => {
+    button.addEventListener("click", () => {
+      document.querySelectorAll(".ingredient").forEach((item) => item.classList.remove("active"));
+      button.classList.add("active");
+    });
+  });
+
+  const productTrack = document.querySelector(".product-track");
+  const productViewport = document.querySelector(".product-viewport");
+  document.querySelector(".product-next")?.addEventListener("click", () => {
+    productViewport.scrollBy({ left: productViewport.clientWidth * 0.72, behavior: "smooth" });
+  });
+  document.querySelector(".product-prev")?.addEventListener("click", () => {
+    productViewport.scrollBy({ left: -productViewport.clientWidth * 0.72, behavior: "smooth" });
+  });
+
+  document.querySelectorAll(".carousel-arrows").forEach((arrows) => {
+    const track = arrows.previousElementSibling?.classList?.contains("gallery-track")
+      ? arrows.previousElementSibling
+      : arrows.parentElement?.querySelector(".pack-track, .product-track");
+    const buttons = arrows.querySelectorAll("button");
+    if (buttons.length === 2) {
+      buttons[0].addEventListener("click", () => track?.scrollBy({ left: -track.clientWidth * 0.8, behavior: "smooth" }));
+      buttons[1].addEventListener("click", () => track?.scrollBy({ left: track.clientWidth * 0.8, behavior: "smooth" }));
+    }
+  });
 })();
