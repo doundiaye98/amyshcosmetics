@@ -264,6 +264,44 @@
     });
   });
 
+  const packTrack = document.querySelector(".pack-track");
+  const packSection = document.querySelector(".packs");
+  if (packTrack && packSection && window.matchMedia("(max-width:760px)").matches) {
+    const arrows = packSection.querySelectorAll(".carousel-arrows button");
+    const cards = packTrack.querySelectorAll(".pack-card");
+    let packIndex = 0;
+    let packTimer;
+
+    const packStep = () => {
+      const card = cards[0];
+      return card ? card.offsetWidth + 12 : 292;
+    };
+
+    const movePack = (nextIndex) => {
+      if (!cards.length) return;
+      if (nextIndex < 0) nextIndex = cards.length - 1;
+      if (nextIndex >= cards.length) nextIndex = 0;
+      packIndex = nextIndex;
+      packTrack.scrollTo({ left: packIndex * packStep(), behavior: "smooth" });
+    };
+
+    arrows.forEach((button, arrowIndex) => {
+      button.addEventListener("click", () => movePack(packIndex + (arrowIndex === 0 ? -1 : 1)));
+    });
+
+    const startPackAutoScroll = () => {
+      window.clearInterval(packTimer);
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      packTimer = window.setInterval(() => {
+        movePack(packIndex + 1);
+      }, 2500);
+    };
+
+    packTrack.addEventListener("pointerdown", () => window.clearInterval(packTimer));
+    packTrack.addEventListener("pointerup", startPackAutoScroll);
+    startPackAutoScroll();
+  }
+
   const revealTargets = document.querySelectorAll(".products, .packs, .values, .ingredients, .gallery, .philosophy");
   if ("IntersectionObserver" in window) {
     const revealObserver = new IntersectionObserver((entries, observer) => {

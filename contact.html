@@ -11,13 +11,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,300;0,400;0,700;0,900;1,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/premium.css?v=20261204">
 </head>
 <body class="subpage">
-  <a class="skip" href="#contenu">Aller au contenu</a>
 
-  <p class="announce">
-    <a href="index.html#liste">Nouveau · Les patchs yeux arrivent en décembre — inscris-toi à la liste d’attente</a>
-  </p>
 
   <header class="nav">
     <div class="nav-inner">
@@ -28,112 +25,59 @@
         <a href="index.html#produits">Produits</a>
         <a href="index.html#histoire">Notre histoire</a>
         <a href="index.html#liste">Liste d’attente</a>
-        <a href="contact.html" aria-current="page">Contact</a>
       </nav>
       <a class="logo" href="index.html"><span>AMYSH</span><span>COSMETICS</span></a>
-      <button class="bag-btn" type="button" aria-label="Panier" aria-haspopup="dialog">
-        <span class="bag-word">Panier</span>
-        <span data-count>(0)</span>
-      </button>
+      <div class="nav-actions"><a class="account-link" href="#contact-form">Mon compte</a><button class="bag-btn" type="button" aria-label="Panier" aria-haspopup="dialog">Panier <span data-count>(0)</span></button></div>
     </div>
   </header>
   <nav class="nav-panel" id="menu" aria-label="Mobile">
-    <a href="index.html#produits">Produits</a>
-    <a href="index.html#histoire">Notre histoire</a>
-    <a href="index.html#liste">Liste d’attente</a>
-    <a href="contact.html">Contact</a>
-    <button class="bag-btn" type="button">Panier <span data-count>(0)</span></button>
+    <a href="index.html#produits">Produits</a><a href="index.html#histoire">Notre histoire</a><a href="index.html#liste">Liste d’attente</a><a href="#contact-form">Mon compte</a><button class="bag-btn" type="button">Panier <span data-count>(0)</span></button>
   </nav>
 
-  <main id="contenu">
-    <section class="contact">
-      <h1>Contact</h1>
-      <p>Écris à la maison sur Instagram ou TikTok.</p>
-      <ul class="socials">
-        <li><a class="social" href="https://www.instagram.com/amyshcosmetics" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.5" cy="6.5" r="1.1" fill="currentColor"/></svg>Instagram</a></li>
-        <li><a class="social" href="https://www.tiktok.com/@amyshcosmetics" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.27 6.27 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.18 8.18 0 0 0 4.77 1.52V6.76a4.85 4.85 0 0 1-1-.07z"/></svg>TikTok</a></li>
-      </ul>
-      <form class="contact-form" id="contact-form" novalidate>
-        <label for="name">Ton nom</label>
-        <input id="name" name="name" type="text" autocomplete="name" required>
-        <label for="email">Ton e-mail</label>
-        <input id="email" name="email" type="email" autocomplete="email" required>
-        <label for="message">Ton message</label>
-        <textarea id="message" name="message" required></textarea>
-        <p class="form-error" role="alert"></p>
-        <button class="btn" type="submit">Préparer mon message</button>
-      </form>
-      <p class="form-note">Le message est préparé ici. Rien n’est envoyé automatiquement.</p>
-      <div class="form-success hidden" role="status">
-        <h3>C’est prêt.</h3>
-        <p>Copie ce message et envoie-le sur Instagram ou TikTok. Rien n’a été transmis automatiquement.</p>
-        <pre></pre>
-        <button class="btn" type="button" data-copy>Copier</button>
+  <main id="contenu" class="shop">
+    <section class="contact-page">
+      <div class="contact-copy">
+        <p class="eyebrow">CONTACT</p>
+        <h1>Écrire à la maison.</h1>
+        <p>Une question sur un produit, une commande ou la marque ? Prépare ton message ici.</p>
       </div>
+      <form class="contact-form" id="contact-form" novalidate>
+        <label for="name">Ton prénom</label><input id="name" name="name" autocomplete="given-name" required>
+        <label for="contact-email">Ton e-mail</label><input id="contact-email" name="email" type="email" autocomplete="email" required>
+        <label for="message">Ton message</label><textarea id="message" name="message" rows="6" required></textarea>
+        <p class="form-error" role="alert"></p>
+        <button class="btn btn-dark" type="submit">Préparer mon message</button>
+        <p class="form-note">Le message est préparé ici. Rien n’est envoyé automatiquement.</p>
+        <div class="form-success hidden" role="status"><h2>C’est prêt.</h2><pre></pre><button class="btn btn-dark" type="button" data-copy>Copier</button></div>
+      </form>
     </section>
+
+    <aside class="drawer" hidden>
+      <div class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="panier-title">
+        <header><h2 id="panier-title">Panier</h2><button type="button" data-close aria-label="Fermer le panier">×</button></header>
+        <ul class="drawer-list"></ul><p class="drawer-empty">Ton panier est vide.</p>
+        <p class="drawer-note">Une demande, pas un paiement. La maison confirme le prix et l’envoi.</p>
+        <pre class="drawer-preview hidden"></pre><button class="btn" type="button" data-prepare>Préparer ma demande</button>
+      </div>
+    </aside>
+
+    <dialog class="legal" id="legal" aria-labelledby="legal-title">
+      <h2 id="legal-title">Mentions légales</h2>
+      <p>Ce site présente AMYSH COSMETICS, une maison de maquillage végan, non testé sur les animaux.</p>
+      <button class="btn legal-close" type="button" data-legal-close>J’ai compris</button>
+    </dialog>
   </main>
 
   <footer>
     <div class="footer-inner">
-        <p class="footer-logo"><span>AMYSH</span><span>COSMETICS</span></p>
-      <p class="footer-tag">Maquillage végan, non testé sur les animaux.</p>
-      <nav class="footer-nav" aria-label="Boutique">
-        <a href="index.html#produits">Brillants à lèvres</a>
-        <a href="index.html#produits">Gloss blush stick</a>
-        <a href="index.html#produits">Peau Libre</a>
-        <a href="index.html#liste">Patchs yeux</a>
-      </nav>
-      <div class="footer-actions">
-        <a class="footer-write" href="contact.html">Écrire à la maison</a>
-        <a class="social" href="https://www.instagram.com/amyshcosmetics" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.5" cy="6.5" r="1.1" fill="currentColor"/></svg>Instagram</a>
-        <a class="social" href="https://www.tiktok.com/@amyshcosmetics" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.27 6.27 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.18 8.18 0 0 0 4.77 1.52V6.76a4.85 4.85 0 0 1-1-.07z"/></svg>TikTok</a>
-      </div>
-      <p class="footer-note">Livraison et retours seront précisés à l’ouverture de la boutique.</p>
-      <button class="footer-legal" type="button" data-legal>Mentions légales</button>
+      <div class="footer-brand"><p class="footer-logo"><span>AMYSH</span><span>COSMETICS</span></p><p class="footer-tag">Prenez soin de votre matin.<br>Maquillage végan, non testé sur les animaux.</p></div>
+      <nav class="footer-column" aria-label="Boutique"><h3>BOUTIQUE</h3><a href="index.html#produits">Tous les produits</a><a href="index.html#produits">Maquillage</a><a href="index.html#produits">Soin</a><a href="index.html#liste">Patchs yeux</a></nav>
+      <nav class="footer-column" aria-label="Entreprise"><h3>ENTREPRISE</h3><a href="index.html#histoire">Notre histoire</a></nav>
+      <nav class="footer-column" aria-label="Support"><h3>SUPPORT</h3><a href="#contact-form">Contact</a></nav>
+      <nav class="footer-column" aria-label="Pages légales"><h3>PAGES LÉGALES</h3><button type="button" data-legal>Confidentialité</button><button type="button" data-legal>Mentions légales</button></nav>
+      <div class="footer-bottom"><p>© 2026 AMYSH COSMETICS</p><div class="footer-social"><a href="https://www.instagram.com/amyshcosmetics" target="_blank" rel="noopener noreferrer">Instagram</a><a href="https://www.tiktok.com/@amyshcosmetics" target="_blank" rel="noopener noreferrer">TikTok</a></div></div>
     </div>
   </footer>
-
-  <aside class="drawer" hidden>
-    <div class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="panier-title">
-      <header>
-        <h2 id="panier-title">Panier</h2>
-        <button type="button" data-close aria-label="Fermer le panier">×</button>
-      </header>
-      <ul class="drawer-list"></ul>
-      <p class="drawer-empty">Ton panier est vide.</p>
-      <p class="drawer-note">Une demande, pas un paiement. La maison confirme le prix et l’envoi.</p>
-      <pre class="drawer-preview hidden"></pre>
-      <button class="btn" type="button" data-prepare>Préparer ma demande</button>
-    </div>
-  </aside>
-
-  <dialog class="legal" id="legal" aria-labelledby="legal-title">
-    <h2 id="legal-title">Mentions légales</h2>
-    <p>Ce site présente AMYSH COSMETICS, une maison de maquillage végan, non testé sur les animaux.</p>
-    <h3>Éditeur</h3>
-    <p>AMYSH COSMETICS, présenté par la fondatrice. L’adresse, la forme juridique et le numéro d’immatriculation seront indiqués ici par la maison.</p>
-    <h3>Contact</h3>
-    <p>Les comptes publics sont <a href="https://www.instagram.com/amyshcosmetics" target="_blank" rel="noopener noreferrer">Instagram</a> et <a href="https://www.tiktok.com/@amyshcosmetics" target="_blank" rel="noopener noreferrer">TikTok</a>. Un message peut aussi être préparé sur la page Contact. Rien n’est envoyé automatiquement.</p>
-    <h3>Boutique</h3>
-    <p>Le site ne prend pas de paiement. Le panier prépare une demande, et la maison confirme le prix et l’envoi. AMYSH COSMETICS ne promet pas de faire disparaître définitivement les cernes ou les poches.</p>
-    <h3>Données</h3>
-    <p>Les formulaires restent dans le navigateur. Le panier n’est gardé sur cet appareil que si la confidentialité est acceptée. Le choix Accepter ou Refuser est enregistré pour ne plus reposer la question.</p>
-    <h3>Hébergement et propriété</h3>
-    <p>Le nom de l’hébergeur sera indiqué par la maison. Les textes, les photos, les films et le nom AMYSH COSMETICS appartiennent à la maison.</p>
-    <button class="btn legal-close" type="button" data-legal-close>J’ai compris</button>
-  </dialog>
-
-  <div class="privacy" id="privacy" hidden role="dialog" aria-labelledby="privacy-title">
-    <div class="privacy-card">
-      <h2 id="privacy-title">Confidentialité</h2>
-      <p>AMYSH COSMETICS n’utilise pas de publicité ni de mesure d’audience. Si tu acceptes, le panier est gardé dans ce navigateur. Si tu refuses, il n’est pas conservé. Les formulaires ne transmettent rien. Ton choix est enregistré sur cet appareil pour ne plus te le redemander.</p>
-      <button class="privacy-more" type="button" data-legal>Lire les mentions légales</button>
-      <div class="privacy-actions">
-        <button class="privacy-refuse" type="button" data-privacy="refuse">Refuser</button>
-        <button class="privacy-accept" type="button" data-privacy="accepte">Accepter</button>
-      </div>
-    </div>
-  </div>
 
   <script src="js/main.js"></script>
 </body>
