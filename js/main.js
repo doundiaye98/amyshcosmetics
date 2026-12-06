@@ -314,4 +314,15 @@
     }, { threshold: 0.08 });
     revealTargets.forEach((target) => revealObserver.observe(target));
   }
+
+  const gallery = document.querySelector(".image-gallery");
+  if (gallery) {
+    const track = gallery.querySelector(".image-gallery-track");
+
+    if (!track.dataset.loopReady) {
+      track.dataset.loopReady = "true";
+      const originals = [...track.children].map((figure) => figure.cloneNode(true));
+      originals.forEach((figure) => track.append(figure));
+    }
+  }
 })();
