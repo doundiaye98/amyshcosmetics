@@ -84,11 +84,7 @@
   document.querySelector("[data-prepare]").addEventListener("click", async () => {
     const items = read();
     if (!items.length) return;
-    const text = ["Bonjour,", "", "Je souhaite :", ...items.map((name) => `– ${name}`), "", "Merci de me confirmer le prix et les modalités."].join("\n");
-    preview.textContent = text;
-    preview.classList.remove("hidden");
-    try { await navigator.clipboard.writeText(text); }
-    catch { /* le texte reste visible */ }
+    window.location.href = "/amyshcosmetics/public/checkout.php";
   });
 
   const closeMenu = () => {
@@ -149,14 +145,11 @@
     form.addEventListener("submit", (event) => {
       event.preventDefault();
       const email = form.email.value.trim();
-      if (!email.includes("@")) {
-        error.textContent = "Indique un e-mail valide.";
-        return;
-      }
-      error.textContent = "";
-      success.querySelector("pre").textContent = `Liste d’attente patchs yeux\nE-mail : ${email}`;
-      form.classList.add("hidden");
-      success.classList.remove("hidden");
+      if (!email.includes("@")) { error.textContent = "Indique un e-mail valide."; return; }
+      fetch("public/api/waitlist.php", {method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({email})})
+        .then((response)=>response.json())
+        .then((data)=>{ if(!data.success) throw new Error(data.error||"Erreur"); error.textContent=""; success.querySelector("pre").textContent=`Liste d’attente patchs yeux\nE-mail : ${email}`; form.classList.add("hidden"); success.classList.remove("hidden"); })
+        .catch(()=>{ error.textContent="Impossible d’enregistrer ton e-mail pour le moment."; });
     });
     bindCopy(success);
   }
@@ -170,14 +163,11 @@
       const name = contact.elements.namedItem("name").value.trim();
       const email = contact.elements.email.value.trim();
       const message = contact.elements.message.value.trim();
-      if (!name || !email.includes("@") || !message) {
-        error.textContent = "Indique ton nom, un e-mail valide et un message.";
-        return;
-      }
-      error.textContent = "";
-      success.querySelector("pre").textContent = `Message pour AMYSH COSMETICS\nNom : ${name}\nE-mail : ${email}\n\n${message}`;
-      contact.classList.add("hidden");
-      success.classList.remove("hidden");
+      if (!name || !email.includes("@") || !message) { error.textContent="Indique ton nom, un e-mail valide et un message."; return; }
+      fetch("public/api/contact.php", {method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({name,email,message})})
+        .then((response)=>response.json())
+        .then((data)=>{ if(!data.success) throw new Error(data.error||"Erreur"); error.textContent=""; success.querySelector("pre").textContent=`Message pour AMYSH COSMETICS\nNom : ${name}\nE-mail : ${email}\n\n${message}`; contact.classList.add("hidden"); success.classList.remove("hidden"); })
+        .catch(()=>{ error.textContent="Impossible d’envoyer ton message pour le moment."; });
     });
     bindCopy(success);
   }
@@ -324,5 +314,26 @@
       const originals = [...track.children].map((figure) => figure.cloneNode(true));
       originals.forEach((figure) => track.append(figure));
     }
+  }
+
+  const productCards = document.querySelectorAll(".product-card");
+  if (productCards.length) {
+    fetch("public/api/products.php")
+      .then((response) => response.json())
+      .then((data) => {
+        const products = data.products || [];
+        productCards.forEach((card) => {
+          const title = card.querySelector("h3")?.textContent.trim();
+          const product = products.find((item) => item.name.trim().toLowerCase() === title?.toLowerCase());
+          if (!product) return;
+          card.querySelector("h3").textContent = product.name;
+          const description = card.querySelector(".description");
+          if (description) description.textContent = product.description || "";
+          const price = card.querySelector(".product-price span");
+          if (price) price.textContent = product.price === null ? "Prix communiqué par la maison" : `${Number(product.price).toFixed(2).replace(".", ",")} €`;
+          if (product.image) card.querySelectorAll(".product-media img").forEach((image) => image.src = product.image);
+        });
+      })
+      .catch(() => {});
   }
 })();
