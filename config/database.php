@@ -4,5 +4,5 @@ return [
     'port' => getenv('DB_PORT') ?: '3306',
     'database' => getenv('DB_DATABASE') ?: 'amysh_cosmetics',
     'username' => getenv('DB_USERNAME') ?: 'root',
-    'password' => getenv('DB_PASSWORD') ?: 'root',
+    'password' => getenv('DB_PASSWORD') !== false ? getenv('DB_PASSWORD') : '',
 ];
