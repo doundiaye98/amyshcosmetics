@@ -9,7 +9,7 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
  if ($user && password_verify($password,$user['password_hash'])) {
   session_regenerate_id(true); $_SESSION['user_id']=$user['id']; $_SESSION['name']=$user['name']; $_SESSION['role']=$user['role'];
   audit((int)$user['id'],'login','user',(int)$user['id']);
-  redirect($user['role']==='admin'?'/amyshcosmetics/public/admin/index.php':'/amyshcosmetics/public/account/index.php');
+  redirect(app_url($user['role']==='admin'?'public/admin/index.php':'public/account/index.php'));
  }
  $error='E-mail ou mot de passe incorrect.';
 }

@@ -12,8 +12,8 @@ function csrf_verify(): void {
 }
 function is_logged(): bool { return !empty($_SESSION['user_id']); }
 function is_admin(): bool { return is_logged() && ($_SESSION['role'] ?? '') === 'admin'; }
-function require_login(): void { if (!is_logged()) redirect('/amyshcosmetics/public/account/login.php'); }
-function require_admin(): void { if (!is_admin()) redirect('/amyshcosmetics/public/account/login.php'); }
+function require_login(): void { if (!is_logged()) redirect(app_url('public/account/login.php')); }
+function require_admin(): void { if (!is_admin()) redirect(app_url('public/account/login.php')); }
 function json_response(array $data, int $status=200) {
     http_response_code($status); header('Content-Type: application/json; charset=utf-8'); echo json_encode($data, JSON_UNESCAPED_UNICODE); exit;
 }
@@ -22,3 +22,12 @@ function audit(?int $userId, string $action, ?string $entity=null, ?int $entityI
     $pdo->prepare('INSERT INTO audit_logs(user_id,action,entity,entity_id,details,ip) VALUES(?,?,?,?,?,?)')
         ->execute([$userId,$action,$entity,$entityId,empty($details)?null:json_encode($details,JSON_UNESCAPED_UNICODE),$_SERVER['REMOTE_ADDR']??null]);
 }
+function base_url(): string {
+    $script = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '');
+    $marker = '/public/';
+    $position = strpos($script, $marker);
+    if ($position !== false) return rtrim(substr($script, 0, $position), '/');
+    $directory = rtrim(str_replace('\\', '/', dirname($script)), '/');
+    return $directory === '/' ? '' : $directory;
+}
+function app_url(string $path): string { return base_url() . '/' . ltrim($path, '/'); }
