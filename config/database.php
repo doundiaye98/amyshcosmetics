@@ -15,7 +15,7 @@ if ($isHostinger) {
         'port' => env_first(['DB_PORT', 'MYSQLPORT', 'MYSQL_PORT'], '3306'),
         'database' => env_first(['DB_DATABASE', 'DB_NAME', 'MYSQL_DATABASE', 'MYSQLDATABASE'], 'amysh'),
         'username' => env_first(['DB_USERNAME', 'DB_USER', 'MYSQL_USER', 'MYSQLUSER'], 'cosmetics'),
-        'password' => env_first(['DB_PASSWORD', 'MYSQL_PASSWORD', 'MYSQLPASSWORD'], 'Bambey 2022'),
+        'password' => env_first(['DB_PASSWORD', 'MYSQL_PASSWORD', 'MYSQLPASSWORD'], ''),
     ];
 }
 
