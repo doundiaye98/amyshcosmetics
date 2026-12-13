@@ -18,9 +18,13 @@ function json_response(array $data, int $status=200) {
     http_response_code($status); header('Content-Type: application/json; charset=utf-8'); echo json_encode($data, JSON_UNESCAPED_UNICODE); exit;
 }
 function audit(?int $userId, string $action, ?string $entity=null, ?int $entityId=null, array $details=[]): void {
-    $pdo=Database::getConnection();
-    $pdo->prepare('INSERT INTO audit_logs(user_id,action,entity,entity_id,details,ip) VALUES(?,?,?,?,?,?)')
-        ->execute([$userId,$action,$entity,$entityId,empty($details)?null:json_encode($details,JSON_UNESCAPED_UNICODE),$_SERVER['REMOTE_ADDR']??null]);
+    try {
+        $pdo=Database::getConnection();
+        $pdo->prepare('INSERT INTO audit_logs(user_id,action,entity,entity_id,details,ip) VALUES(?,?,?,?,?,?)')
+            ->execute([$userId,$action,$entity,$entityId,empty($details)?null:json_encode($details,JSON_UNESCAPED_UNICODE),$_SERVER['REMOTE_ADDR']??null]);
+    } catch (Throwable $e) {
+        error_log('Audit unavailable: '.$e->getMessage());
+    }
 }
 function base_url(): string {
     $script = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '');

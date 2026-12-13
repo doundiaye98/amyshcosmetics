@@ -1,5 +1,3 @@
-USE amysh_cosmetics;
-
 CREATE TABLE IF NOT EXISTS order_status_history (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   order_id INT UNSIGNED NOT NULL,

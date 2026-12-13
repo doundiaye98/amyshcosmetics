@@ -1,8 +1,16 @@
 <?php
+function env_first(array $names, $default = false) {
+    foreach ($names as $name) {
+        $value = getenv($name);
+        if ($value !== false && $value !== '') return $value;
+    }
+    return $default;
+}
+
 return [
-    'host' => getenv('DB_HOST') ?: '127.0.0.1',
-    'port' => getenv('DB_PORT') ?: '3306',
-    'database' => getenv('DB_DATABASE') ?: 'amysh_cosmetics',
-    'username' => getenv('DB_USERNAME') ?: 'root',
-    'password' => getenv('DB_PASSWORD') !== false ? getenv('DB_PASSWORD') : '',
+    'host' => env_first(['DB_HOST', 'MYSQLHOST', 'MYSQL_HOST', 'DB_HOSTNAME'], '127.0.0.1'),
+    'port' => env_first(['DB_PORT', 'MYSQLPORT', 'MYSQL_PORT'], '3306'),
+    'database' => env_first(['DB_DATABASE', 'DB_NAME', 'MYSQL_DATABASE', 'MYSQLDATABASE'], 'amysh_cosmetics'),
+    'username' => env_first(['DB_USERNAME', 'DB_USER', 'MYSQL_USER', 'MYSQLUSER'], 'root'),
+    'password' => env_first(['DB_PASSWORD', 'MYSQL_PASSWORD', 'MYSQLPASSWORD'], ''),
 ];

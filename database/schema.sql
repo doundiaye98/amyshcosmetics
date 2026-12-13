@@ -1,5 +1,6 @@
-CREATE DATABASE IF NOT EXISTS amysh_cosmetics CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE amysh_cosmetics;
+-- Importez ce fichier après avoir sélectionné dans phpMyAdmin
+-- la base déjà créée dans le panneau Hostinger.
+-- Ne modifiez pas ces lignes pour pointer vers un autre hôte ou environnement.
 
 CREATE TABLE users (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
