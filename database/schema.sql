@@ -1,8 +1,8 @@
 -- Importez ce fichier après avoir sélectionné dans phpMyAdmin
 -- la base déjà créée dans le panneau Hostinger.
--- Ne modifiez pas ces lignes pour pointer vers un autre hôte ou environnement.
+-- Le fichier peut être exécuté plusieurs fois sans supprimer les données.
 
-CREATE TABLE users (
+CREATE TABLE IF NOT EXISTS users (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   name VARCHAR(100) NOT NULL,
   email VARCHAR(190) NOT NULL UNIQUE,
@@ -18,14 +18,14 @@ CREATE TABLE users (
   INDEX idx_users_role (role), INDEX idx_users_status (status)
 ) ENGINE=InnoDB;
 
-CREATE TABLE categories (
+CREATE TABLE IF NOT EXISTS categories (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   name VARCHAR(100) NOT NULL,
   slug VARCHAR(120) NOT NULL UNIQUE,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 
-CREATE TABLE products (
+CREATE TABLE IF NOT EXISTS products (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   category_id INT UNSIGNED NULL,
   name VARCHAR(150) NOT NULL,
@@ -41,7 +41,7 @@ CREATE TABLE products (
   INDEX idx_products_status (status)
 ) ENGINE=InnoDB;
 
-CREATE TABLE orders (
+CREATE TABLE IF NOT EXISTS orders (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   user_id INT UNSIGNED NULL,
   reference VARCHAR(30) NOT NULL UNIQUE,
@@ -58,7 +58,7 @@ CREATE TABLE orders (
   INDEX idx_orders_status (status), INDEX idx_orders_email (customer_email)
 ) ENGINE=InnoDB;
 
-CREATE TABLE order_items (
+CREATE TABLE IF NOT EXISTS order_items (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   order_id INT UNSIGNED NOT NULL,
   product_id INT UNSIGNED NULL,
@@ -70,7 +70,7 @@ CREATE TABLE order_items (
   INDEX idx_items_order (order_id)
 ) ENGINE=InnoDB;
 
-CREATE TABLE contacts (
+CREATE TABLE IF NOT EXISTS contacts (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   name VARCHAR(100) NOT NULL,
   email VARCHAR(190) NOT NULL,
@@ -81,7 +81,7 @@ CREATE TABLE contacts (
   INDEX idx_contacts_status (status)
 ) ENGINE=InnoDB;
 
-CREATE TABLE waitlist (
+CREATE TABLE IF NOT EXISTS waitlist (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   email VARCHAR(190) NOT NULL,
   source VARCHAR(100) NULL,
@@ -90,7 +90,7 @@ CREATE TABLE waitlist (
   UNIQUE INDEX uq_waitlist_email (email)
 ) ENGINE=InnoDB;
 
-CREATE TABLE audit_logs (
+CREATE TABLE IF NOT EXISTS audit_logs (
   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   user_id INT UNSIGNED NULL,
   action VARCHAR(100) NOT NULL,
@@ -103,7 +103,7 @@ CREATE TABLE audit_logs (
   INDEX idx_audit_created (created_at)
 ) ENGINE=InnoDB;
 
-CREATE TABLE order_status_history (
+CREATE TABLE IF NOT EXISTS order_status_history (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   order_id INT UNSIGNED NOT NULL,
   status ENUM('pending','confirmed','preparing','shipped','delivered','cancelled') NOT NULL,
@@ -113,7 +113,7 @@ CREATE TABLE order_status_history (
   INDEX idx_history_order (order_id, created_at)
 ) ENGINE=InnoDB;
 
-CREATE TABLE notifications (
+CREATE TABLE IF NOT EXISTS notifications (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   user_id INT UNSIGNED NOT NULL,
   order_id INT UNSIGNED NULL,
@@ -126,8 +126,8 @@ CREATE TABLE notifications (
   INDEX idx_notifications_user (user_id, is_read, created_at)
 ) ENGINE=InnoDB;
 
-INSERT INTO categories (name, slug) VALUES ('Maquillage','maquillage'),('Soin','soin'),('Collections','collections');
-INSERT INTO products (category_id,name,slug,description,price,stock,status) VALUES
+INSERT IGNORE INTO categories (name, slug) VALUES ('Maquillage','maquillage'),('Soin','soin'),('Collections','collections');
+INSERT IGNORE INTO products (category_id,name,slug,description,price,stock,status) VALUES
 (1,'Brillants à lèvres','brillants-a-levres','Une brillance confortable.',NULL,0,'published'),
 (1,'Gloss blush stick','gloss-blush-stick','Joues et lèvres.',NULL,0,'published'),
 (1,'Peau Libre','peau-libre','Une poudre libre pour fixer.',NULL,0,'published'),
