@@ -1,4 +1,9 @@
 <?php
+$localConfig = __DIR__ . '/database.local.php';
+if (is_file($localConfig)) {
+    return require $localConfig;
+}
+
 function env_first(array $names, $default = false) {
     foreach ($names as $name) {
         $value = getenv($name);

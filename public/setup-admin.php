@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../app/Core/bootstrap.php';
 
 $lockFile = __DIR__ . '/../config/admin.setup.lock';
+$localConfigFile = __DIR__ . '/../config/database.local.php';
 $message = '';
 $error = '';
 
@@ -14,18 +15,30 @@ if (is_file($lockFile)) {
     $email = strtolower(trim($_POST['email'] ?? ''));
     $password = (string)($_POST['password'] ?? '');
     $name = trim($_POST['name'] ?? 'Administrateur AMYSH');
+    $dbHost = trim($_POST['db_host'] ?? 'localhost');
+    $dbPort = trim($_POST['db_port'] ?? '3306');
+    $dbDatabase = trim($_POST['db_database'] ?? '');
+    $dbUsername = trim($_POST['db_username'] ?? '');
+    $dbPassword = (string)($_POST['db_password'] ?? '');
 
     if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $error = 'Adresse e-mail invalide.';
     } elseif (strlen($password) < 12) {
-        $error = 'Choisis un mot de passe d’au moins 12 caractères.';
+        $error = 'Choisis un mot de passe d’administrateur d’au moins 12 caractères.';
     } elseif ($name === '') {
         $error = 'Le nom administrateur est requis.';
+    } elseif ($dbHost === '' || $dbDatabase === '' || $dbUsername === '') {
+        $error = 'Renseigne l’hôte, le nom de la base et le nom d’utilisateur MySQL.';
     } else {
         try {
-            $pdo = Database::getConnection();
-            $hash = password_hash($password, PASSWORD_DEFAULT);
+            $dsn = "mysql:host={$dbHost};port={$dbPort};dbname={$dbDatabase};charset=utf8mb4";
+            $pdo = new PDO($dsn, $dbUsername, $dbPassword, [
+                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+                PDO::ATTR_EMULATE_PREPARES => false,
+            ]);
 
+            $hash = password_hash($password, PASSWORD_DEFAULT);
             $stmt = $pdo->prepare('SELECT id FROM users WHERE email = ?');
             $stmt->execute([$email]);
             $user = $stmt->fetch();
@@ -38,15 +51,32 @@ if (is_file($lockFile)) {
                     ->execute([$name, $email, $hash]);
             }
 
-            if (!@file_put_contents($lockFile, 'Initial admin setup completed on ' . gmdate('c') . "\n")) {
+            $localConfig = "<?php\nreturn " . var_export([
+                'host' => $dbHost,
+                'port' => $dbPort,
+                'database' => $dbDatabase,
+                'username' => $dbUsername,
+                'password' => $dbPassword,
+            ], true) . ";\n";
+
+            if (!@file_put_contents($localConfigFile, $localConfig, LOCK_EX)) {
+                throw new RuntimeException('Impossible d’enregistrer la configuration locale.');
+            }
+            @chmod($localConfigFile, 0600);
+
+            if (!@file_put_contents($lockFile, 'Initial admin setup completed on ' . gmdate('c') . "\n", LOCK_EX)) {
                 throw new RuntimeException('Impossible de créer le verrou de configuration.');
             }
 
             $message = 'Compte administrateur créé ou mis à jour avec succès.';
+        } catch (PDOException $e) {
+            error_log('Admin setup database failed: ' . $e->getMessage());
+            http_response_code(503);
+            $error = 'Connexion MySQL refusée ou base/tables introuvables. Vérifie les paramètres et importe database/schema.sql.';
         } catch (Throwable $e) {
             error_log('Admin setup failed: ' . $e->getMessage());
             http_response_code(503);
-            $error = 'Impossible de configurer le compte administrateur. Vérifie la connexion à la base.';
+            $error = 'Impossible de finaliser la configuration initiale.';
         }
     }
 }
@@ -69,17 +99,21 @@ if (is_file($lockFile)) {
     <?php if ($message): ?>
       <p class="form-error"><?= e($message) ?></p>
       <p><a href="account/login.php">Se connecter</a></p>
-    <?php elseif (!$lockFile || !is_file($lockFile)): ?>
+    <?php elseif (!is_file($lockFile)): ?>
       <form class="contact-form" method="post">
         <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
-        <label>Nom</label>
-        <input name="name" value="Administrateur AMYSH" required>
-        <label>E-mail administrateur</label>
-        <input type="email" name="email" required>
-        <label>Mot de passe</label>
-        <input type="password" name="password" minlength="12" autocomplete="new-password" required>
+        <h2>Base de données</h2>
+        <label>Hôte</label><input name="db_host" value="localhost" required>
+        <label>Port</label><input name="db_port" value="3306" required>
+        <label>Nom de la base</label><input name="db_database" value="amysh" required>
+        <label>Nom d’utilisateur MySQL</label><input name="db_username" value="cosmetics" required>
+        <label>Mot de passe MySQL</label><input type="password" name="db_password" autocomplete="current-password">
+        <h2>Compte administrateur</h2>
+        <label>Nom</label><input name="name" value="Administrateur AMYSH" required>
+        <label>E-mail administrateur</label><input type="email" name="email" required>
+        <label>Mot de passe administrateur</label><input type="password" name="password" minlength="12" autocomplete="new-password" required>
         <p class="form-error"><?= e($error) ?></p>
-        <button class="btn btn-dark">Créer le compte administrateur</button>
+        <button class="btn btn-dark">Configurer la base et créer l’administrateur</button>
       </form>
     <?php else: ?>
       <p class="form-error"><?= e($error) ?></p>
