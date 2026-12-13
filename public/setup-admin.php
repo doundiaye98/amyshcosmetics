@@ -38,6 +38,22 @@ if (is_file($lockFile)) {
                 PDO::ATTR_EMULATE_PREPARES => false,
             ]);
 
+            $pdo->exec("CREATE TABLE IF NOT EXISTS users (
+                id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+                name VARCHAR(100) NOT NULL,
+                email VARCHAR(190) NOT NULL UNIQUE,
+                password_hash VARCHAR(255) NOT NULL,
+                role ENUM('user','admin') NOT NULL DEFAULT 'user',
+                phone VARCHAR(30) NULL,
+                address VARCHAR(255) NULL,
+                city VARCHAR(100) NULL,
+                postal_code VARCHAR(20) NULL,
+                status ENUM('active','disabled') NOT NULL DEFAULT 'active',
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                INDEX idx_users_role (role), INDEX idx_users_status (status)
+            ) ENGINE=InnoDB");
+
             $hash = password_hash($password, PASSWORD_DEFAULT);
             $stmt = $pdo->prepare('SELECT id FROM users WHERE email = ?');
             $stmt->execute([$email]);
@@ -72,7 +88,16 @@ if (is_file($lockFile)) {
         } catch (PDOException $e) {
             error_log('Admin setup database failed: ' . $e->getMessage());
             http_response_code(503);
-            $error = 'Connexion MySQL refusée ou base/tables introuvables. Vérifie les paramètres et importe database/schema.sql.';
+            $code = $e->getCode();
+            if ($code === '1045') {
+                $error = 'Utilisateur ou mot de passe MySQL refusé. Utilise les identifiants exacts de phpMyAdmin/Hostinger.';
+            } elseif ($code === '1049') {
+                $error = 'La base MySQL est introuvable. Vérifie son nom exact dans Hostinger.';
+            } elseif ($code === '2002') {
+                $error = 'Le serveur MySQL est inaccessible. Sur Hostinger, utilise localhost comme hôte.';
+            } else {
+                $error = 'Erreur MySQL (' . e((string)$code) . '). Vérifie les paramètres et importe database/schema.sql.';
+            }
         } catch (Throwable $e) {
             error_log('Admin setup failed: ' . $e->getMessage());
             http_response_code(503);
