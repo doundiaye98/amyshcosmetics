@@ -14,6 +14,11 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
    $stmt->execute([$name,$email,password_hash($password,PASSWORD_DEFAULT)]);
    $id=(int)$pdo->lastInsertId(); audit($id,'register','user',$id);
    session_regenerate_id(true); $_SESSION['user_id']=$id; $_SESSION['name']=$name; $_SESSION['role']='user';
+    if (!empty($_SESSION['checkout_after_login'])) {
+     $buy=(string)($_SESSION['checkout_buy']??'');
+     unset($_SESSION['checkout_after_login'],$_SESSION['checkout_buy']);
+     redirect(app_url('public/checkout.php'.($buy!==''?'?buy='.rawurlencode($buy):'')));
+    }
    redirect('index.php');
   }
  }

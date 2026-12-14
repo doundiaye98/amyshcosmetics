@@ -12,7 +12,17 @@ function csrf_verify(): void {
 }
 function is_logged(): bool { return !empty($_SESSION['user_id']); }
 function is_admin(): bool { return is_logged() && ($_SESSION['role'] ?? '') === 'admin'; }
-function require_login(): void { if (!is_logged()) redirect(app_url('public/account/login.php')); }
+function require_login(): void {
+    if (!is_logged()) {
+        $script = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '');
+        if (str_ends_with($script, '/public/checkout.php')) {
+            $_SESSION['checkout_after_login'] = true;
+            $buy = (string)($_GET['buy'] ?? '');
+            $_SESSION['checkout_buy'] = preg_match('/^[a-z0-9-]{1,170}$/', $buy) ? $buy : '';
+        }
+        redirect(app_url('public/account/login.php'));
+    }
+}
 function require_admin(): void { if (!is_admin()) redirect(app_url('public/account/login.php')); }
 function json_response(array $data, int $status=200) {
     http_response_code($status); header('Content-Type: application/json; charset=utf-8'); echo json_encode($data, JSON_UNESCAPED_UNICODE); exit;

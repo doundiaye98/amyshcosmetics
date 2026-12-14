@@ -81,6 +81,14 @@
     });
   });
 
+  document.querySelectorAll("[data-buy]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const checkout = new URL("public/checkout.php", window.location.href);
+      checkout.searchParams.set("buy", button.dataset.buy);
+      window.location.href = checkout.toString();
+    });
+  });
+
   document.querySelector("[data-prepare]").addEventListener("click", async () => {
     const items = read();
     if (!items.length) return;

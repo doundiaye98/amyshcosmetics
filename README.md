@@ -12,18 +12,13 @@
 
 ## Installation avec WAMP
 
-1. Importer `database/schema.sql` dans phpMyAdmin.
-2. Vérifier les paramètres dans `config/database.php` (root sans mot de passe par défaut).
-3. Ouvrir un terminal dans le dossier du projet puis exécuter :
-   `php config/seed-admin.php`
-4. Ouvrir `http://localhost/amyshcosmetics/`.
+1. Créer une base de données dans phpMyAdmin puis importer `database/schema.sql`.
+2. Ouvrir `http://localhost/amyshcosmetics/public/setup-admin.php` et saisir les identifiants MySQL de phpMyAdmin ainsi que les informations du premier compte administrateur. Les identifiants MySQL dépendent de l’installation WAMP; `root` sans mot de passe n’est pas garanti.
+3. Ouvrir `http://localhost/amyshcosmetics/`.
 
 ## Compte administrateur initial
 
-- E-mail : `admin@amyshcosmetics.com`
-- Mot de passe : `Admin123!`
-
-Change immédiatement ce mot de passe après la première connexion.
+Le compte administrateur initial est créé depuis l’assistant de configuration avec l’adresse e-mail et le mot de passe choisis pendant l’installation. N’utilise pas d’identifiants par défaut.
 
 ## Rôles
 

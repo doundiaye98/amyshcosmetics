@@ -3,6 +3,10 @@ require_once __DIR__ . '/../app/Core/bootstrap.php';
 
 $lockFile = __DIR__ . '/../config/admin.setup.lock';
 $localConfigFile = __DIR__ . '/../config/database.local.php';
+$isHostinger = isset($_SERVER['HTTP_HOST']) && stripos($_SERVER['HTTP_HOST'], 'amyshcosmetics.com') !== false;
+$defaultDbHost = $isHostinger ? 'localhost' : '127.0.0.1';
+$defaultDbName = $isHostinger ? 'amysh' : 'amysh_cosmetics';
+$defaultDbUser = $isHostinger ? 'cosmetics' : 'root';
 $message = '';
 $error = '';
 
@@ -15,10 +19,10 @@ if (is_file($lockFile)) {
     $email = strtolower(trim($_POST['email'] ?? ''));
     $password = (string)($_POST['password'] ?? '');
     $name = trim($_POST['name'] ?? 'Administrateur AMYSH');
-    $dbHost = trim($_POST['db_host'] ?? 'localhost');
+    $dbHost = trim($_POST['db_host'] ?? $defaultDbHost);
     $dbPort = trim($_POST['db_port'] ?? '3306');
-    $dbDatabase = trim($_POST['db_database'] ?? '');
-    $dbUsername = trim($_POST['db_username'] ?? '');
+    $dbDatabase = trim($_POST['db_database'] ?? $defaultDbName);
+    $dbUsername = trim($_POST['db_username'] ?? $defaultDbUser);
     $dbPassword = (string)($_POST['db_password'] ?? '');
 
     if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
@@ -128,10 +132,10 @@ if (is_file($lockFile)) {
       <form class="contact-form" method="post">
         <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
         <h2>Base de données</h2>
-        <label>Hôte</label><input name="db_host" value="localhost" required>
+        <label>Hôte</label><input name="db_host" value="<?= e($defaultDbHost) ?>" required>
         <label>Port</label><input name="db_port" value="3306" required>
-        <label>Nom de la base</label><input name="db_database" value="amysh" required>
-        <label>Nom d’utilisateur MySQL</label><input name="db_username" value="cosmetics" required>
+        <label>Nom de la base</label><input name="db_database" value="<?= e($defaultDbName) ?>" required>
+        <label>Nom d’utilisateur MySQL</label><input name="db_username" value="<?= e($defaultDbUser) ?>" required>
         <label>Mot de passe MySQL</label><input type="password" name="db_password" autocomplete="current-password">
         <h2>Compte administrateur</h2>
         <label>Nom</label><input name="name" value="Administrateur AMYSH" required>

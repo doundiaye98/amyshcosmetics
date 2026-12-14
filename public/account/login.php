@@ -10,6 +10,11 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
   if ($user && password_verify($password,$user['password_hash'])) {
    session_regenerate_id(true); $_SESSION['user_id']=$user['id']; $_SESSION['name']=$user['name']; $_SESSION['role']=$user['role'];
    audit((int)$user['id'],'login','user',(int)$user['id']);
+    if (!empty($_SESSION['checkout_after_login'])) {
+     $buy=(string)($_SESSION['checkout_buy']??'');
+     unset($_SESSION['checkout_after_login'],$_SESSION['checkout_buy']);
+     redirect(app_url('public/checkout.php'.($buy!==''?'?buy='.rawurlencode($buy):'')));
+    }
    redirect(app_url($user['role']==='admin'?'public/admin/index.php':'public/account/index.php'));
   }
   $error='E-mail ou mot de passe incorrect.';
