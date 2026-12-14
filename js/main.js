@@ -330,7 +330,12 @@
           const description = card.querySelector(".description");
           if (description) description.textContent = product.description || "";
           const price = card.querySelector(".product-price span");
-          if (price) price.textContent = product.price === null ? "Prix communiqué par la maison" : `${Number(product.price).toFixed(2).replace(".", ",")} €`;
+          if (price) {
+            const prices = [];
+            if (product.price !== null && product.price !== undefined) prices.push(`${Number(product.price).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`);
+            if (product.price_fcfa !== null && product.price_fcfa !== undefined) prices.push(`${Number(product.price_fcfa).toLocaleString("fr-FR", { maximumFractionDigits: 0 })} FCFA`);
+            price.textContent = prices.length ? prices.join(" · ") : "Prix communiqué par la maison";
+          }
           if (product.image) card.querySelectorAll(".product-media img").forEach((image) => image.src = product.image);
         });
       })

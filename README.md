@@ -41,3 +41,4 @@ Mots de passe hachés avec bcrypt, sessions HTTP-only, CSRF, PDO préparé, tran
 - La page compte affiche l’historique détaillé de la commande.
 - Le reçu PDF est disponible depuis `public/account/receipt.php`.
 - Pour une base déjà créée, importer `database/tracking.sql` une seule fois.
+- Pour ajouter les prix en FCFA sur une base déjà installée, importer `database/fcfa-pricing.sql` une seule fois. Les commandes déjà enregistrées restent en EUR.
