@@ -22,6 +22,7 @@ $success='';
 $currency='EUR';
 $directBuySlug=(string)($_GET['buy']??'');
 if($directBuySlug!==''&&!preg_match('/^[a-z0-9-]{1,170}$/',$directBuySlug)) $directBuySlug='';
+$initialCheckoutItems=$directBuySlug!==''?json_encode([['slug'=>$directBuySlug,'quantity'=>1]],JSON_UNESCAPED_UNICODE|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_TAG|JSON_HEX_AMP):'[]';
 
 if($_SERVER['REQUEST_METHOD']==='POST'){
     csrf_verify();
@@ -93,15 +94,15 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
 <?php else: ?>
   <div class="checkout-grid">
     <form class="checkout-form" method="post">
-      <input type="hidden" name="csrf" value="<?=e(csrf_token())?>"><input type="hidden" name="items" id="checkout-items">
+      <input type="hidden" name="csrf" value="<?=e(csrf_token())?>"><input type="hidden" name="items" id="checkout-items" value="<?=e($initialCheckoutItems)?>">
       <fieldset><legend>Devise de la commande</legend><div class="currency-choice"><label><input type="radio" name="currency" value="EUR" <?=$currency==='EUR'?'checked':''?>> Euro (€)</label><label><input type="radio" name="currency" value="FCFA" <?=$currency==='FCFA'?'checked':''?>> FCFA</label></div></fieldset>
       <label>Nom</label><input name="name" value="<?=e($user['name'])?>" required>
       <label>E-mail</label><input name="email" type="email" value="<?=e($user['email'])?>" required>
       <label>Téléphone</label><input name="phone" value="<?=e($user['phone']??'')?>">
       <label>Adresse complète</label><textarea name="address" rows="3" required><?=e($user['address']??'')?></textarea>
       <label>Commentaire</label><textarea name="note" rows="3"></textarea>
-      <p class="summary-hint">Les prix en euros et en FCFA sont saisis séparément par la maison.</p>
-      <p class="form-error"><?=e($error)?></p><button class="btn btn-dark" type="submit">Valider ma commande</button>
+      <p class="summary-hint" id="checkout-availability">Les prix en euros et en FCFA sont saisis séparément par la maison.</p>
+      <p class="form-error"><?=e($error)?></p><button class="btn btn-dark" id="submit-order" type="submit" disabled>Valider ma commande</button>
     </form>
     <aside class="cart-summary"><h2>Mon panier</h2><ul class="summary-list" id="summary-list"></ul><p id="summary-empty">Ton panier est vide.</p><p class="summary-total" id="summary-total"></p></aside>
   </div>
@@ -117,6 +118,8 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
   const list=document.querySelector('#summary-list');
   const itemsInput=document.querySelector('#checkout-items');
   const currencyInputs=[...document.querySelectorAll('input[name="currency"]')];
+  const submitButton=document.querySelector('#submit-order');
+  const availability=document.querySelector('#checkout-availability');
   if(itemsInput) itemsInput.value=JSON.stringify(grouped);
   if(!list) return;
   let products=[];
@@ -126,18 +129,23 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
     list.replaceChildren();
     let total=0;
     let allPriced=true;
+    let unavailableMessage='';
     grouped.forEach(item=>{
       const product=products.find(entry=>entry.name.toLowerCase()===item.name.toLowerCase());
       const price=product?.[currency==='FCFA'?'price_fcfa':'price'];
       const li=document.createElement('li');
       const name=document.createElement('span'); name.textContent=`${item.quantity} × ${item.name}`;
       const amount=document.createElement('strong');
-      if(price===null||price===undefined){amount.textContent='Prix à communiquer';allPriced=false;}
+      if(!product){amount.textContent='Produit indisponible';allPriced=false;unavailableMessage='Impossible de charger ce produit. Actualise la page ou contacte la maison.';}
+      else if(Number(product.stock)<item.quantity){amount.textContent='Rupture de stock';allPriced=false;unavailableMessage='La quantité demandée dépasse le stock disponible.';}
+      else if(price===null||price===undefined){amount.textContent='Prix à communiquer';allPriced=false;unavailableMessage=`Le prix en ${currency} de « ${product.name} » n’est pas encore renseigné. La maison doit l’ajouter dans l’administration avant l’achat.`;}
       else {amount.textContent=formatPrice(price,currency);total+=Number(price)*item.quantity;}
       li.append(name,amount);list.append(li);
     });
     const totalElement=document.querySelector('#summary-total');
     if(totalElement) totalElement.textContent=allPriced&&grouped.length?`Total : ${formatPrice(total,currency)}`:'';
+    if(submitButton) submitButton.disabled=!allPriced||grouped.length===0;
+    if(availability) availability.textContent=unavailableMessage||'Les prix en euros et en FCFA sont saisis séparément par la maison.';
     const empty=document.querySelector('#summary-empty');
     if(empty) empty.hidden=grouped.length>0;
   };
