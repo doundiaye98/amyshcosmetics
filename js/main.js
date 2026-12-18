@@ -250,15 +250,21 @@
 
   document.querySelectorAll(".product-next").forEach((button) => {
     button.addEventListener("click", () => {
-      const track = button.closest(".products")?.querySelector(".product-viewport");
-      track?.scrollBy({ left: track.clientWidth * 0.75, behavior: "smooth" });
+      const viewport = button.closest(".products")?.querySelector(".product-viewport");
+      if (!viewport) return;
+      const isMobile = window.matchMedia("(max-width:760px)").matches;
+      const distance = isMobile ? viewport.clientWidth + 12 : viewport.clientWidth * 0.75;
+      viewport.scrollBy({ left: distance, behavior: "smooth" });
     });
   });
 
   document.querySelectorAll(".product-prev").forEach((button) => {
     button.addEventListener("click", () => {
-      const track = button.closest(".products")?.querySelector(".product-viewport");
-      track?.scrollBy({ left: -track.clientWidth * 0.75, behavior: "smooth" });
+      const viewport = button.closest(".products")?.querySelector(".product-viewport");
+      if (!viewport) return;
+      const isMobile = window.matchMedia("(max-width:760px)").matches;
+      const distance = isMobile ? viewport.clientWidth + 12 : viewport.clientWidth * 0.75;
+      viewport.scrollBy({ left: -distance, behavior: "smooth" });
     });
   });
 
