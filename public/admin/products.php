@@ -2,6 +2,15 @@
 require_once __DIR__.'/../../app/Core/bootstrap.php';
 require_admin();
 $pdo=Database::getConnection();
+$pdo->exec("CREATE TABLE IF NOT EXISTS product_images (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  product_id INT UNSIGNED NOT NULL,
+  image VARCHAR(255) NOT NULL,
+  sort_order INT UNSIGNED NOT NULL DEFAULT 0,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_product_images_product FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE,
+  INDEX idx_product_images_product (product_id)
+) ENGINE=InnoDB");
 $error='';
 $parsePrice=static function(string $field,bool $whole=false): ?string {
     $raw=trim((string)($_POST[$field]??''));
@@ -29,7 +38,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
         if(isset($_POST['delete'])){
             if($id<1) throw new InvalidArgumentException('Produit introuvable.');
             $pdo->prepare('DELETE FROM products WHERE id=?')->execute([$id]);
-            audit((int)$_SESSION['user_id'],'product.delete','product',$id);
+            audit((int)$_SESSION["user_id"],"product.delete","product",$id);
             header('Location: products.php?deleted=1');
             exit;
         }
@@ -67,7 +76,45 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
             audit((int)$_SESSION['user_id'],'product.update','product',$id);
         }else{
             $pdo->prepare('INSERT INTO products(category_id,name,slug,description,price,price_fcfa,stock,status,image) VALUES(?,?,?,?,?,?,?,?,?)')->execute([$category,$name,$slug,$description,$price,$priceFcfa,$stock,$status,$image]);
-            audit((int)$_SESSION['user_id'],'product.create','product',(int)$pdo->lastInsertId());
+            $id=(int)$pdo->lastInsertId();
+            audit((int)$_SESSION['user_id'],'product.create','product',$id);
+        }
+
+        if(!empty($_POST['delete_image_ids'])&&is_array($_POST['delete_image_ids'])){
+            $deleteIds=array_filter(array_map('intval',$_POST['delete_image_ids']));
+            if($deleteIds){
+                $placeholders=implode(',',array_fill(0,count($deleteIds),'?'));
+                $deleteStmt=$pdo->prepare("SELECT id,image FROM product_images WHERE product_id=? AND id IN ($placeholders)");
+                $deleteStmt->execute(array_merge([$id],$deleteIds));
+                foreach($deleteStmt->fetchAll() as $oldImage){
+                    $urlPath=parse_url($oldImage['image'],PHP_URL_PATH)?:'';
+                    $file=__DIR__.'/../..'.str_replace(['\\','/public/'],['','/public/'],$urlPath);
+                    if(is_file($file)) @unlink($file);
+                    $pdo->prepare('DELETE FROM product_images WHERE id=?')->execute([$oldImage['id']]);
+                }
+            }
+        }
+
+        if(isset($_FILES['images'])&&is_array($_FILES['images']['name'])){
+            $dir=__DIR__.'/../uploads/products';
+            if(!is_dir($dir)&&!mkdir($dir,0755,true)&&!is_dir($dir)) throw new RuntimeException('Impossible de créer le dossier d’images.');
+            $allowed=[IMAGETYPE_JPEG=>'jpg',IMAGETYPE_PNG=>'png',IMAGETYPE_WEBP=>'webp'];
+            $count=count($_FILES['images']['name']);
+            $sort=$pdo->prepare('SELECT COALESCE(MAX(sort_order),-1)+1 FROM product_images WHERE product_id=?');
+            $sort->execute([$id]);
+            $sortOrder=(int)$sort->fetchColumn();
+            for($i=0;$i<$count;$i++){
+                if($_FILES['images']['error'][$i]===UPLOAD_ERR_NO_FILE) continue;
+                if($_FILES['images']['error'][$i]!==UPLOAD_ERR_OK) throw new InvalidArgumentException('Erreur pendant le téléversement d’une image.');
+                $tmp=$_FILES['images']['tmp_name'][$i];
+                $size=(int)$_FILES['images']['size'][$i];
+                $info=@getimagesize($tmp);
+                if(!$info||$size>5*1024*1024||!isset($allowed[$info[2]])) throw new InvalidArgumentException('Image invalide : JPG, PNG ou WEBP, maximum 5 Mo chacune.');
+                $filename='product-'.time().'-'.bin2hex(random_bytes(5)).'.'.$allowed[$info[2]];
+                if(!move_uploaded_file($tmp,$dir.'/'.$filename)) throw new RuntimeException('Impossible d’enregistrer une image.');
+                $imageUrl=app_url('public/uploads/products/'.$filename);
+                $pdo->prepare('INSERT INTO product_images(product_id,image,sort_order) VALUES(?,?,?)')->execute([$id,$imageUrl,$sortOrder++]);
+            }
         }
         header('Location: products.php?saved=1');
         exit;
@@ -78,12 +125,16 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
 
 $categories=$pdo->query('SELECT * FROM categories ORDER BY name')->fetchAll();
 $products=$pdo->query('SELECT p.*,c.name category_name FROM products p LEFT JOIN categories c ON c.id=p.category_id ORDER BY p.id DESC')->fetchAll();
+$productImages=[];
+foreach($pdo->query('SELECT * FROM product_images ORDER BY product_id,sort_order,id')->fetchAll() as $galleryImage){
+    $productImages[$galleryImage['product_id']][]=$galleryImage;
+}
 ?>
 <!doctype html>
 <html lang="fr">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Produits — AMYSH</title><link rel="stylesheet" href="../../css/styles.css"><link rel="stylesheet" href="../../css/premium.css"><link rel="stylesheet" href="admin.css"></head>
 <body class="admin-body"><div class="admin-shell">
-  <aside class="admin-sidebar"><div class="admin-brand"><strong>AMYSH</strong><span>COSMETICS</span><small>ESPACE ADMINISTRATION</small></div><nav class="admin-nav"><a href="index.php">Vue d’ensemble</a><a class="active" href="products.php">Produits</a><a href="users.php">Utilisateurs</a><a href="orders.php">Commandes</a><a href="messages.php">Messages</a><a href="waitlist.php">Liste d’attente</a><a href="logs.php">Journal d’activité</a><a class="logout" href="../account/logout.php">Se déconnecter</a></nav></aside>
+  <aside class="admin-sidebar"><div class="admin-brand"><strong>AMYSH</strong><span>COSMETICS</span><small>ESPACE ADMINISTRATION</small></div><nav class="admin-nav"><a href="index.php">Vue d’ensemble</a><a class="active" href="products.php">Produits</a><a href="coffrets.php">Coffrets</a><a href="users.php">Utilisateurs</a><a href="orders.php">Commandes</a><a href="messages.php">Messages</a><a href="waitlist.php">Liste d’attente</a><a href="logs.php">Journal d’activité</a><a class="logout" href="../account/logout.php">Se déconnecter</a></nav></aside>
   <main class="admin-main">
     <header class="admin-topbar"><div><p class="eyebrow-admin">Catalogue</p><h1>Produits</h1></div><a class="back-link" href="index.php">← Tableau de bord</a></header>
     <?php if(isset($_GET['saved'])||isset($_GET['price_saved'])): ?><div class="notice">Prix du produit mis à jour. Il sera affiché sur la boutique.</div><?php endif; ?>
@@ -100,6 +151,7 @@ $products=$pdo->query('SELECT p.*,c.name category_name FROM products p LEFT JOIN
         <label>Stock</label><input name="stock" type="number" min="0" value="0">
         <label>Statut</label><select name="status"><option value="published">Publié</option><option value="draft">Brouillon</option><option value="archived">Archivé</option></select>
         <label>Image du produit</label><input type="file" name="image" accept="image/jpeg,image/png,image/webp">
+        <label>Galerie du produit (plusieurs images)</label><input type="file" name="images[]" accept="image/jpeg,image/png,image/webp" multiple>
         <button class="btn-admin" style="margin-top:14px;width:100%">Ajouter le produit</button>
       </form></section>
       <section class="panel"><div class="product-toolbar"><h2>Catalogue (<?=count($products)?>)</h2></div>
@@ -124,7 +176,14 @@ $products=$pdo->query('SELECT p.*,c.name category_name FROM products p LEFT JOIN
               <label>Stock</label><input name="stock" type="number" min="0" value="<?=e($product['stock'])?>">
               <label>Statut</label><select name="status"><option value="published" <?=$product['status']==='published'?'selected':''?>>Publié</option><option value="draft" <?=$product['status']==='draft'?'selected':''?>>Brouillon</option><option value="archived" <?=$product['status']==='archived'?'selected':''?>>Archivé</option></select>
               <label>Changer l’image</label><input type="file" name="image" accept="image/jpeg,image/png,image/webp">
-              <div class="actions" style="margin-top:14px"><button class="btn-admin">Enregistrer</button><button class="btn-admin secondary" type="submit" name="update_price" value="1">Enregistrer les prix</button><button class="btn-admin secondary" type="button" onclick="this.closest('dialog').close()">Annuler</button><button class="btn-admin danger" name="delete" value="1" onclick="return confirm('Supprimer définitivement ce produit ?')">Supprimer</button></div>
+              <label>Ajouter plusieurs images à la galerie</label><input type="file" name="images[]" accept="image/jpeg,image/png,image/webp" multiple>
+              <?php if(!empty($productImages[$product['id']])): ?><div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><?php foreach($productImages[$product['id']] as $galleryImage): ?><label style="width:92px"><img src="<?=e($galleryImage['image'])?>" alt="" style="width:92px;height:92px;object-fit:cover;border-radius:8px"><br><input type="checkbox" name="delete_image_ids[]" value="<?=$galleryImage['id']?>"> Supprimer</label><?php endforeach; ?></div><?php endif; ?>
+              <div class="actions" style="margin-top:14px">
+                <button class="btn-admin">Enregistrer</button>
+                <button class="btn-admin secondary" type="submit" name="update_price" value="1">Enregistrer les prix</button>
+                <button class="btn-admin secondary" type="button" onclick="this.closest('dialog').close()">Annuler</button>
+                <button class="btn-admin danger" name="delete" value="1" onclick="return confirm('Supprimer définitivement ce produit ?')">Supprimer</button>
+              </div>
             </form>
           </dialog>
         <?php endforeach; ?>

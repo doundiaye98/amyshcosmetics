@@ -128,6 +128,37 @@ CREATE TABLE IF NOT EXISTS notifications (
   INDEX idx_notifications_user (user_id, is_read, created_at)
 ) ENGINE=InnoDB;
 
+CREATE TABLE IF NOT EXISTS product_images (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  product_id INT UNSIGNED NOT NULL,
+  image VARCHAR(255) NOT NULL,
+  sort_order INT UNSIGNED NOT NULL DEFAULT 0,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_product_images_product FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE,
+  INDEX idx_product_images_product (product_id)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS coffret_settings (
+  id TINYINT UNSIGNED PRIMARY KEY,
+  eyebrow VARCHAR(150) NOT NULL DEFAULT 'NOS ESSENTIELS RÉUNIS',
+  title VARCHAR(150) NOT NULL DEFAULT 'LES COFFRETS AMYSH',
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS coffrets (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  category VARCHAR(150) NOT NULL,
+  title VARCHAR(150) NOT NULL,
+  description TEXT NULL,
+  image VARCHAR(255) NULL,
+  button_text VARCHAR(100) NOT NULL DEFAULT 'Voir le coffret',
+  link VARCHAR(255) NOT NULL DEFAULT '#produits',
+  sort_order INT UNSIGNED NOT NULL DEFAULT 0,
+  status ENUM('draft','published') NOT NOT NULL DEFAULT 'published',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
 INSERT IGNORE INTO categories (name, slug) VALUES ('Maquillage','maquillage'),('Soin','soin'),('Collections','collections');
 INSERT IGNORE INTO products (category_id,name,slug,description,price,stock,status) VALUES
 (1,'Brillants à lèvres','brillants-a-levres','Une brillance confortable.',NULL,0,'published'),

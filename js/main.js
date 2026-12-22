@@ -80,6 +80,15 @@
       openDrawer();
     });
   });
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-add]");
+    if (!button) return;
+    const items = read();
+    items.push(button.dataset.add);
+    write(items);
+    preview.classList.add("hidden");
+    openDrawer();
+  });
 
   document.querySelectorAll("[data-buy]").forEach((button) => {
     button.addEventListener("click", () => {
@@ -270,89 +279,90 @@
 
   const packTrack = document.querySelector(".pack-track");
   const packSection = document.querySelector(".packs");
-  if (packTrack && packSection && window.matchMedia("(max-width:760px)").matches) {
-    const arrows = packSection.querySelectorAll(".carousel-arrows button");
-    const cards = packTrack.querySelectorAll(".pack-card");
-    let packIndex = 0;
-    let packTimer;
+  if (packTrack && packSection) {
+    fetch("public/api/coffrets.php")
+      .then((response) => response.json())
+      .then((data) => {
+        const setting = data.setting;
+        if (setting) {
+          const eyebrow = packSection.querySelector(".section-heading .eyebrow");
+          const heading = packSection.querySelector(".section-heading h2");
+          if (eyebrow) eyebrow.textContent = setting.eyebrow;
+          if (heading) heading.textContent = setting.title;
+        }
+        const coffrets = data.coffrets || [];
+        if (!coffrets.length) return;
+        packTrack.replaceChildren();
+        coffrets.forEach((coffret) => {
+          const article = document.createElement("article");
+          article.className = "pack-card";
+          const image = document.createElement("img");
+          image.src = coffret.image || "assets/ui/gloss-open.jpg";
+          image.alt = coffret.title || "Coffret AMYSH";
+          const category = document.createElement("p");
+          category.className = "category";
+          category.textContent = coffret.category;
+          const title = document.createElement("h3");
+          title.textContent = coffret.title;
+          const description = document.createElement("p");
+          description.textContent = coffret.description || "";
+          const actions = document.createElement("div");
+          actions.className = "pack-actions";
+          const add = document.createElement("button");
+          add.type = "button";
+          add.dataset.add = coffret.title;
+          add.textContent = "Ajouter";
+          const buy = document.createElement("a");
+          buy.className = "buy-button";
+          const slug = (coffret.title || "coffret")
+            .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+            .toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+          buy.href = `public/checkout.php?buy=${encodeURIComponent(slug)}`;
+          buy.textContent = "Acheter";
+          actions.append(add, buy);
+          article.append(image, category, title, description, actions);
+          packTrack.append(article);
+        });
+      })
+      .catch(() => {});
 
-    const packStep = () => {
-      const card = cards[0];
-      return card ? card.offsetWidth + 12 : 292;
-    };
-
-    const movePack = (nextIndex) => {
-      if (!cards.length) return;
-      if (nextIndex < 0) nextIndex = cards.length - 1;
-      if (nextIndex >= cards.length) nextIndex = 0;
-      packIndex = nextIndex;
-      packTrack.scrollTo({ left: packIndex * packStep(), behavior: "smooth" });
-    };
-
-    arrows.forEach((button, arrowIndex) => {
-      button.addEventListener("click", () => movePack(packIndex + (arrowIndex === 0 ? -1 : 1)));
-    });
-
-    const startPackAutoScroll = () => {
-      window.clearInterval(packTimer);
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      packTimer = window.setInterval(() => {
-        movePack(packIndex + 1);
-      }, 2500);
-    };
-
-    packTrack.addEventListener("pointerdown", () => window.clearInterval(packTimer));
-    packTrack.addEventListener("pointerup", startPackAutoScroll);
-    startPackAutoScroll();
+    if (window.matchMedia("(max-width:760px)").matches) {
+      const arrows = packSection.querySelectorAll(".carousel-arrows button");
+      let packIndex = 0;
+      let packTimer;
+      const packStep = () => {
+        const card = packTrack.querySelector(".pack-card");
+        return card ? card.offsetWidth + 12 : 292;
+      };
+      const movePack = (nextIndex) => {
+        const cards = packTrack.querySelectorAll(".pack-card");
+        if (!cards.length) return;
+        if (nextIndex < 0) nextIndex = cards.length - 1;
+        if (nextIndex >= cards.length) nextIndex = 0;
+        packIndex = nextIndex;
+        packTrack.scrollTo({ left: packIndex * packStep(), behavior: "smooth" });
+      };
+      arrows.forEach((button, arrowIndex) => {
+        button.addEventListener("click", () => movePack(packIndex + (arrowIndex === 0 ? -1 : 1)));
+      });
+      const startPackAutoScroll = () => {
+        window.clearInterval(packTimer);
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        packTimer = window.setInterval(() => movePack(packIndex + 1), 2500);
+      };
+      packTrack.addEventListener("pointerdown", () => window.clearInterval(packTimer));
+      packTrack.addEventListener("pointerup", startPackAutoScroll);
+      startPackAutoScroll();
+    }
   }
 
   const revealTargets = document.querySelectorAll(".products, .packs, .values, .ingredients, .gallery, .philosophy");
   if ("IntersectionObserver" in window) {
-    const revealObserver = new IntersectionObserver((entries, observer) => {
+    const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("is-revealed");
-          observer.unobserve(entry.target);
-        }
+        if (entry.isIntersecting) entry.target.classList.add("is-visible");
       });
-    }, { threshold: 0.08 });
-    revealTargets.forEach((target) => revealObserver.observe(target));
-  }
-
-  const gallery = document.querySelector(".image-gallery");
-  if (gallery) {
-    const track = gallery.querySelector(".image-gallery-track");
-
-    if (!track.dataset.loopReady) {
-      track.dataset.loopReady = "true";
-      const originals = [...track.children].map((figure) => figure.cloneNode(true));
-      originals.forEach((figure) => track.append(figure));
-    }
-  }
-
-  const productCards = document.querySelectorAll(".product-card");
-  if (productCards.length) {
-    fetch("public/api/products.php")
-      .then((response) => response.json())
-      .then((data) => {
-        const products = data.products || [];
-        productCards.forEach((card) => {
-          const title = card.querySelector("h3")?.textContent.trim();
-          const product = products.find((item) => item.name.trim().toLowerCase() === title?.toLowerCase());
-          if (!product) return;
-          card.querySelector("h3").textContent = product.name;
-          const description = card.querySelector(".description");
-          if (description) description.textContent = product.description || "";
-          const price = card.querySelector(".product-price span");
-          if (price) {
-            const prices = [];
-            if (product.price !== null && product.price !== undefined) prices.push(`${Number(product.price).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`);
-            if (product.price_fcfa !== null && product.price_fcfa !== undefined) prices.push(`${Number(product.price_fcfa).toLocaleString("fr-FR", { maximumFractionDigits: 0 })} FCFA`);
-            price.textContent = prices.length ? prices.join(" · ") : "Prix communiqué par la maison";
-          }
-          if (product.image) card.querySelectorAll(".product-media img").forEach((image) => image.src = product.image);
-        });
-      })
-      .catch(() => {});
+    }, { threshold: 0.12 });
+    revealTargets.forEach((target) => observer.observe(target));
   }
 })();
