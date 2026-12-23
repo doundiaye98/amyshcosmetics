@@ -295,8 +295,27 @@
           const media = document.createElement("figure");
           media.className = "product-media";
           const image = document.createElement("img");
-          image.src = product.images?.[0] || product.image || "assets/ui/gloss-open.jpg";
           image.alt = product.name || "Produit AMYSH COSMETICS";
+          const fallback = "assets/ui/product-placeholder.svg";
+          const images = [...new Set([product.image, ...(Array.isArray(product.images) ? product.images : [])]
+            .filter((url) => typeof url === "string" && url.trim()))];
+          let imageIndex = 0;
+          image.addEventListener("error", () => {
+            if (imageIndex < images.length) {
+              image.src = images[imageIndex++];
+            } else if (image.dataset.fallback !== "true") {
+              image.dataset.fallback = "true";
+              image.alt = "Image du produit indisponible";
+              image.src = fallback;
+            }
+          });
+          if (images.length) {
+            image.src = images[imageIndex++];
+          } else {
+            image.dataset.fallback = "true";
+            image.alt = "Image du produit indisponible";
+            image.src = fallback;
+          }
           media.append(image);
 
           const category = document.createElement("p");

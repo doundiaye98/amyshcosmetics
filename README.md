@@ -10,6 +10,12 @@
 - `public/admin/` : tableau de bord et gestion complète.
 - `public/uploads/` : fichiers téléversés futurs.
 
+## Images des produits
+
+Les images téléversées depuis l’administration sont stockées dans `public/uploads/products/`, et leurs adresses sont enregistrées dans la base de données. Le dossier doit être accessible en lecture par le serveur web et conservé lors des déploiements. Sauvegarder ensemble ce dossier et la base de données : restaurer la base seule ne restaure pas les images.
+
+Si une image est introuvable, la boutique essaie les autres photos du produit, puis affiche une vignette neutre. Pour retrouver la photo d’origine, il faut restaurer le fichier ou le téléverser à nouveau depuis l’administration.
+
 ## Installation avec WAMP
 
 1. Créer une base de données dans phpMyAdmin puis importer `database/schema.sql`.

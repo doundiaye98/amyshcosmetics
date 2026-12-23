@@ -161,7 +161,7 @@ foreach($pdo->query('SELECT * FROM product_images ORDER BY product_id,sort_order
         <div class="table-wrap"><table class="product-table"><thead><tr><th>Image</th><th>Produit</th><th>Prix</th><th>Stock</th><th>Statut</th><th>Actions</th></tr></thead><tbody>
         <?php foreach($products as $product): ?>
           <tr>
-            <td><img class="product-thumb" src="<?=e($product['image']?:'../../assets/ui/gloss-open.jpg')?>" alt="<?=e($product['name'])?>"></td>
+            <td><img class="product-thumb" src="<?=e($product['image']?:'../../assets/ui/product-placeholder.svg')?>" alt="<?=e($product['name'])?>" onerror="this.onerror=null;this.src='../../assets/ui/product-placeholder.svg';this.alt='Image indisponible : téléversez-la à nouveau'"></td>
             <td><div class="product-name"><?=e($product['name'])?></div><small><?=e($product['category_name']??'Sans catégorie')?></small></td>
             <td><strong><?=is_null($product['price'])?'—':number_format((float)$product['price'],2,',',' ').' €'?></strong><br><strong><?=is_null($product['price_fcfa'])?'—':number_format((float)$product['price_fcfa'],0,',',' ').' FCFA'?></strong></td>
             <td><?=e($product['stock'])?></td><td><span class="status-badge status-<?=e($product['status'])?>"><?=e($product['status'])?></span></td>
@@ -180,7 +180,7 @@ foreach($pdo->query('SELECT * FROM product_images ORDER BY product_id,sort_order
               <label>Statut</label><select name="status"><option value="published" <?=$product['status']==='published'?'selected':''?>>Publié</option><option value="draft" <?=$product['status']==='draft'?'selected':''?>>Brouillon</option><option value="archived" <?=$product['status']==='archived'?'selected':''?>>Archivé</option></select>
               <label>Changer l’image</label><input type="file" name="image" accept="image/jpeg,image/png,image/webp">
               <label>Ajouter plusieurs images à la galerie</label><input type="file" name="images[]" accept="image/jpeg,image/png,image/webp" multiple>
-              <?php if(!empty($productImages[$product['id']])): ?><div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><?php foreach($productImages[$product['id']] as $galleryImage): ?><label style="width:92px"><img src="<?=e($galleryImage['image'])?>" alt="" style="width:92px;height:92px;object-fit:cover;border-radius:8px"><br><input type="checkbox" name="delete_image_ids[]" value="<?=$galleryImage['id']?>"> Supprimer</label><?php endforeach; ?></div><?php endif; ?>
+              <?php if(!empty($productImages[$product['id']])): ?><div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><?php foreach($productImages[$product['id']] as $galleryImage): ?><label style="width:92px"><img src="<?=e($galleryImage['image'])?>" alt="Image de la galerie" style="width:92px;height:92px;object-fit:cover;border-radius:8px" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span hidden style="color:#a12d3c">Image introuvable : à téléverser à nouveau.</span><br><input type="checkbox" name="delete_image_ids[]" value="<?=$galleryImage['id']?>"> Supprimer</label><?php endforeach; ?></div><?php endif; ?>
               <div class="actions" style="margin-top:14px">
                 <button class="btn-admin">Enregistrer</button>
                 <button class="btn-admin secondary" type="submit" name="update_price" value="1">Enregistrer les prix</button>
