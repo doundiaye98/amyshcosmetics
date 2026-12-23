@@ -57,3 +57,4 @@ Le fichier `.env` local définit `CHATBOT_MODE=faq`, les informations Wave non s
 - Le reçu PDF est disponible depuis `public/account/receipt.php`.
 - Pour une base déjà créée, importer `database/tracking.sql` une seule fois.
 - Pour ajouter les prix en FCFA sur une base déjà installée, importer `database/fcfa-pricing.sql` une seule fois. Les commandes déjà enregistrées restent en EUR.
+- Pour activer les prix des coffrets sur une base existante, sauvegarder la base puis importer `database/coffret-pricing.sql` une seule fois après déploiement. Ces prix sont informatifs : pour vendre un coffret, créer aussi un produit publié avec ses propres prix et son stock, puis relier le bouton du coffret à ce produit. Vérifier que les prix correspondent.

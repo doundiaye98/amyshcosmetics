@@ -514,6 +514,15 @@
           title.textContent = coffret.title;
           const description = document.createElement("p");
           description.textContent = coffret.description || "";
+          const price = document.createElement("strong");
+          const prices = [];
+          if (coffret.price_eur !== null && coffret.price_eur !== undefined && coffret.price_eur !== "" && Number.isFinite(Number(coffret.price_eur))) {
+            prices.push(`${Number(coffret.price_eur).toFixed(2).replace(".", ",")} €`);
+          }
+          if (coffret.price_fcfa !== null && coffret.price_fcfa !== undefined && coffret.price_fcfa !== "" && Number.isFinite(Number(coffret.price_fcfa))) {
+            prices.push(`${new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 }).format(Number(coffret.price_fcfa))} FCFA`);
+          }
+          price.textContent = prices.join(" · ");
           const actions = document.createElement("div");
           actions.className = "pack-actions";
           const buy = document.createElement("a");
@@ -522,7 +531,9 @@
           buy.href = /^(https?:\/\/|#|\/|public\/)/i.test(configuredLink) ? configuredLink : "#produits";
           buy.textContent = coffret.button_text || "Voir les produits";
           actions.append(buy);
-          article.append(image, category, title, description, actions);
+          article.append(image, category, title, description);
+          if (prices.length) article.append(price);
+          article.append(actions);
           packTrack.append(article);
         });
       })

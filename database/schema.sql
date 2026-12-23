@@ -150,11 +150,13 @@ CREATE TABLE IF NOT EXISTS coffrets (
   category VARCHAR(150) NOT NULL,
   title VARCHAR(150) NOT NULL,
   description TEXT NULL,
+  price_eur DECIMAL(10,2) NULL,
+  price_fcfa DECIMAL(14,0) NULL,
   image VARCHAR(255) NULL,
   button_text VARCHAR(100) NOT NULL DEFAULT 'Voir le coffret',
   link VARCHAR(255) NOT NULL DEFAULT '#produits',
   sort_order INT UNSIGNED NOT NULL DEFAULT 0,
-  status ENUM('draft','published') NOT NOT NULL DEFAULT 'published',
+  status ENUM('draft','published') NOT NULL DEFAULT 'published',
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
