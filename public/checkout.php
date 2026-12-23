@@ -72,6 +72,16 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
                 elseif($nameItem!=='') $productStmt->execute([$nameItem]);
                 else continue;
                 $product=$bySlug?$productBySlugStmt->fetch():$productStmt->fetch();
+                if(!$product&&$bySlug){
+                  $legacyProducts=$pdo->query("SELECT id,name,price,price_fcfa,status,stock FROM products WHERE (slug='' OR slug IS NULL) AND status='published' FOR UPDATE")->fetchAll();
+                  $matches=[];
+                  foreach($legacyProducts as $candidate){
+                    $ascii=function_exists('iconv')?(iconv('UTF-8','ASCII//TRANSLIT//IGNORE',$candidate['name'])?:$candidate['name']):$candidate['name'];
+                    $candidateSlug=strtolower(trim((string)preg_replace('/[^a-z0-9]+/i','-',$ascii),'-'));
+                    if($candidateSlug===$itemSlug) $matches[]=$candidate;
+                  }
+                  if(count($matches)===1) $product=$matches[0];
+                }
                 if(!$product) throw new RuntimeException('Produit introuvable.');
                 if($product['status']!=='published') throw new RuntimeException('Produit indisponible.');
                 if((int)$product['stock']<$quantity) throw new RuntimeException('Stock insuffisant.');
@@ -88,10 +98,11 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
             $orderId=(int)$pdo->lastInsertId();
             $pdo->prepare('INSERT INTO order_status_history(order_id,status,comment) VALUES(?,"pending","Commande enregistrée")')->execute([$orderId]);
             $insertItem=$pdo->prepare('INSERT INTO order_items(order_id,product_id,product_name,unit_price,quantity) VALUES(?,?,?,?,?)');
-            $updateStock=$pdo->prepare('UPDATE products SET stock=stock-? WHERE id=?');
+            $updateStock=$pdo->prepare('UPDATE products SET stock=stock-? WHERE id=? AND stock>=?');
             foreach($orderItems as $orderItem){
                 $insertItem->execute([$orderId,$orderItem[0],$orderItem[1],$orderItem[2],$orderItem[3]]);
-                $updateStock->execute([$orderItem[3],$orderItem[0]]);
+              $updateStock->execute([$orderItem[3],$orderItem[0],$orderItem[3]]);
+              if($updateStock->rowCount()!==1) throw new RuntimeException('Stock insuffisant pour la quantité demandée.');
             }
             if($uid!==null) $pdo->prepare('INSERT INTO notifications(user_id,order_id,title,message) VALUES(?,?,?,?)')->execute([$uid,$orderId,'Commande enregistrée','Ta commande '.$reference.' est enregistrée.']);
             audit($uid,'order.create','order',$orderId,['reference'=>$reference,'currency'=>$currency]);
@@ -114,12 +125,13 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
 .wave-qr-photo{position:relative;aspect-ratio:1}
 .wave-qr-photo img{position:absolute;top:-100%;left:-35.85%;width:181.13%;max-width:none;height:auto}
 </style>
-<body class="subpage" data-direct-buy="<?=e($directBuySlug)?>"><main class="checkout"><p class="eyebrow">VALIDATION</p><h1>Finaliser ma commande</h1>
+<body class="subpage" data-direct-buy="<?=e($directBuySlug)?>" data-order-success="<?=$success!==''?'1':'0'?>"><main class="checkout"><p class="eyebrow">VALIDATION</p><h1>Finaliser ma commande</h1>
 <?php if($success): ?>
   <div class="cart-summary"><h2>Commande enregistrée</h2><p>Référence : <strong><?=e($success)?></strong></p>
     <?php if($paymentMethod==='wave'): ?>
       <h3>Paiement Wave manuel</h3>
       <p>Montant à payer : <strong><?=number_format($orderTotal,0,',',' ')?> FCFA</strong></p>
+      <p>Ce montant concerne les produits. Les frais et modalités de livraison sont à confirmer auprès de la maison.</p>
       <p>Scanne ce code avec l’application Wave pour effectuer ton paiement. Sur mobile, tu peux aussi ouvrir l’image sur un autre appareil. Vérifie le bénéficiaire avant de payer.</p>
       <div class="wave-qr-frame<?= $waveQrOriginalPhoto?' wave-qr-photo':'' ?>">
         <img src="<?=e($waveQrImageUrl)?>" alt="Code Wave à scanner pour payer">
@@ -138,6 +150,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
       <label>Téléphone</label><input name="phone" value="<?=e($user['phone']??'')?>">
       <label>Adresse complète</label><textarea name="address" rows="3" required><?=e($user['address']??'')?></textarea>
       <label>Commentaire</label><textarea name="note" rows="3"></textarea>
+      <p class="summary-hint">Les prix affichés concernent les produits. Les frais et délais de livraison ainsi que les conditions de retour sont à confirmer auprès de la maison avant la commande. <a href="../contact.php">Contacter la maison</a></p>
       <p class="summary-hint" id="checkout-availability">Les prix en euros et en FCFA sont saisis séparément par la maison.</p>
       <p class="form-error"><?=e($error)?></p><button class="btn btn-dark" id="submit-order" type="submit" disabled style="opacity:.5;cursor:not-allowed">Valider ma commande</button>
     </form>
@@ -148,7 +161,12 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
 <script>
 (() => {
   let names=[];
-  try { names=JSON.parse(localStorage.getItem('amysh-panier')||'[]'); if(!Array.isArray(names)) names=[]; }
+  if(document.body.dataset.orderSuccess==='1'){
+    if(!document.body.dataset.directBuy){try{localStorage.removeItem('amysh-panier');}catch{}}
+    try{sessionStorage.removeItem('amysh-panier-commande');}catch{}
+    return;
+  }
+  try { names=JSON.parse(sessionStorage.getItem('amysh-panier-commande')||localStorage.getItem('amysh-panier')||'[]'); if(!Array.isArray(names)) names=[]; }
   catch { names=[]; }
   const directSlug=document.body.dataset.directBuy||'';
   const grouped=directSlug?[{slug:directSlug,name:directSlug,quantity:1}]:names.reduce((result,name)=>{ if(typeof name==='string'&&name.trim()){ const existing=result.find(item=>item.name===name); existing?existing.quantity++:result.push({name,quantity:1}); } return result; },[]);
@@ -170,7 +188,8 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
     grouped.splice(index,1);
     if(!directSlug){
       names=names.filter(name=>typeof name!=='string'||name.toLowerCase()!==item.name.toLowerCase());
-      try{localStorage.setItem('amysh-panier',JSON.stringify(names));}catch{}
+      try{sessionStorage.setItem('amysh-panier-commande',JSON.stringify(names));}catch{}
+      try{if(localStorage.getItem('amysh-confidentialite')==='accepte')localStorage.setItem('amysh-panier',JSON.stringify(names));}catch{}
     }
     if(itemsInput)itemsInput.value=JSON.stringify(grouped);
     render();
@@ -196,7 +215,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
     });
     if(paymentMethod==='wave'&&currency!=='FCFA'){allPriced=false;unavailableMessage='Choisis la devise FCFA pour payer avec Wave.';}
     const totalElement=document.querySelector('#summary-total');
-    if(totalElement) totalElement.textContent=allPriced&&grouped.length?`Total : ${formatPrice(total,currency)}`:'';
+    if(totalElement) totalElement.textContent=allPriced&&grouped.length?`Total produits (hors livraison) : ${formatPrice(total,currency)}`:'';
     if(submitButton){submitButton.disabled=!catalogLoaded||!allPriced||grouped.length===0;submitButton.style.opacity=submitButton.disabled?'.5':'';submitButton.style.cursor=submitButton.disabled?'not-allowed':'';}
     if(availability) availability.textContent=unavailableMessage||'Les prix en euros et en FCFA sont saisis séparément par la maison.';
     const empty=document.querySelector('#summary-empty');

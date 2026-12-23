@@ -92,7 +92,9 @@
   document.querySelector("[data-prepare]").addEventListener("click", async () => {
     const items = read();
     if (!items.length) return;
-    window.location.href = "/amyshcosmetics/public/checkout.php";
+    try { sessionStorage.setItem("amysh-panier-commande", JSON.stringify(items)); }
+    catch { alert("Impossible de transférer le panier. Autorise le stockage temporaire dans ton navigateur pour continuer."); return; }
+    window.location.href = new URL("public/checkout.php", window.location.href).href;
   });
 
   const closeMenu = () => {
@@ -174,7 +176,7 @@
       if (!name || !email.includes("@") || !message) { error.textContent="Indique ton nom, un e-mail valide et un message."; return; }
       fetch("public/api/contact.php", {method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({name,email,message})})
         .then((response)=>response.json())
-        .then((data)=>{ if(!data.success) throw new Error(data.error||"Erreur"); error.textContent=""; success.querySelector("pre").textContent=`Message pour AMYSH COSMETICS\nNom : ${name}\nE-mail : ${email}\n\n${message}`; contact.classList.add("hidden"); success.classList.remove("hidden"); })
+        .then((data)=>{ if(!data.success) throw new Error(data.error||"Erreur"); error.textContent=""; success.querySelector("pre").textContent=`Message pour AMYSH COSMETICS\nNom : ${name}\nE-mail : ${email}\n\n${message}`; contact.querySelectorAll('label, input, textarea, button[type="submit"], .form-note').forEach((element)=>{element.classList.add("hidden");}); success.classList.remove("hidden"); })
         .catch(()=>{ error.textContent="Impossible d’envoyer ton message pour le moment."; });
     });
     bindCopy(success);
@@ -456,7 +458,15 @@
           buy.href = `public/checkout.php?buy=${encodeURIComponent(slug)}`;
           buy.textContent = "Acheter";
 
-          actions.append(add, buy);
+          if (Number.isFinite(Number(product.stock)) && Number(product.stock) <= 0) {
+            add.disabled = true;
+            add.textContent = "Rupture de stock";
+            add.style.opacity = ".6";
+            add.style.cursor = "not-allowed";
+            actions.append(add);
+          } else {
+            actions.append(add, buy);
+          }
           const priceRow = document.createElement("div");
           priceRow.className = "product-price";
           priceRow.append(price, actions);
@@ -467,6 +477,11 @@
       })
       .catch((error) => {
         console.error("Impossible de charger les produits publiés sur la page d’accueil.", error);
+        const message = document.createElement("p");
+        message.className = "description";
+        message.setAttribute("role", "status");
+        message.textContent = "Le catalogue est momentanément indisponible. Merci de réessayer ou de contacter la maison.";
+        productTrack.replaceChildren(message);
       });
   }
 
