@@ -12,6 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,300;0,400;0,700;0,900;1,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css?v=20261204-premium">
   <link rel="stylesheet" href="css/premium.css?v=20261218-mobile-products">
+  <link rel="stylesheet" href="css/product-gallery.css?v=20261223">
 </head>
 <body>
 
@@ -97,6 +98,20 @@
     </div>
   </footer>
 
+  <dialog class="product-gallery" id="product-gallery" aria-labelledby="product-gallery-title">
+    <div class="product-gallery-header">
+      <div><p class="product-gallery-eyebrow">AMYSH COSMETICS</p><h2 id="product-gallery-title"></h2></div>
+      <button class="product-gallery-close" type="button" aria-label="Fermer la galerie" data-gallery-close>×</button>
+    </div>
+    <div class="product-gallery-stage">
+      <button class="product-gallery-arrow" type="button" aria-label="Photo précédente" data-gallery-prev>‹</button>
+      <img class="product-gallery-image" alt="">
+      <button class="product-gallery-arrow" type="button" aria-label="Photo suivante" data-gallery-next>›</button>
+    </div>
+    <p class="product-gallery-count" aria-live="polite"></p>
+    <div class="product-gallery-thumbnails" aria-label="Photos du produit"></div>
+  </dialog>
+
   <aside class="drawer" hidden>
     <div class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="panier-title">
       <header>
@@ -139,6 +154,6 @@
     </div>
   </div>
 
-  <script src="js/main.js?v=20261223-product-images"></script>
+  <script src="js/main.js?v=20261223-product-gallery"></script>
 </body>
 </html>

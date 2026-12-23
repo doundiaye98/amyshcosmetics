@@ -1,0 +1,20 @@
+.product-media .product-gallery-open{position:absolute;inset:0;z-index:3;width:100%;height:100%;border:0;background:transparent;cursor:pointer}
+.product-media .product-gallery-open span{position:absolute;right:12px;bottom:12px;padding:8px 11px;background:rgba(255,255,255,.92);color:#4c050c;font:11px Lato,Arial,sans-serif;letter-spacing:.04em}
+.product-title-button{border:0;padding:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.product-title-button:hover{text-decoration:underline;text-underline-offset:4px}
+.product-gallery{width:min(720px,calc(100% - 32px));max-width:720px;max-height:calc(100dvh - 32px);border:0;border-radius:4px;padding:24px;background:#fbf8f5;color:#1a0905;box-shadow:0 20px 70px rgba(26,9,5,.25)}
+.product-gallery::backdrop{background:rgba(26,9,5,.72)}
+.product-gallery-header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:16px}
+.product-gallery-header h2{margin:0;font:400 28px Georgia,serif}
+.product-gallery-eyebrow{margin:0 0 6px;color:#4c050c;font-size:10px;letter-spacing:.16em}
+.product-gallery-close,.product-gallery-arrow{display:grid;place-items:center;flex:none;width:40px;height:40px;border:1px solid #e4dcde;border-radius:50%;background:#fff;color:#4c050c;font-size:28px;line-height:1;cursor:pointer}
+.product-gallery-stage{display:flex;align-items:center;justify-content:center;gap:12px}
+.product-gallery-image{width:auto;max-width:calc(100% - 104px);height:min(55vh,480px);object-fit:contain;background:#f1eaea}
+.product-gallery-arrow:disabled{opacity:.35;cursor:default}
+.product-gallery-count{margin:12px 0;color:#71666a;text-align:center;font-size:12px}
+.product-gallery-thumbnails{display:flex;justify-content:safe center;gap:8px;overflow-x:auto;padding:3px}
+.product-gallery-thumbnail{flex:none;width:64px;height:64px;padding:2px;border:1px solid transparent;background:transparent;cursor:pointer}
+.product-gallery-thumbnail[aria-current="true"]{border-color:#4c050c}
+.product-gallery-thumbnail img{width:100%;height:100%;object-fit:cover;background:#f1eaea}
+.product-gallery button:focus-visible,.product-gallery-open:focus-visible,.product-title-button:focus-visible{outline:2px solid #4c050c;outline-offset:3px}
+@media(max-width:600px){.product-gallery{padding:18px 14px}.product-gallery-header h2{font-size:23px}.product-gallery-stage{gap:6px}.product-gallery-arrow{width:34px;height:34px}.product-gallery-image{max-width:calc(100% - 80px);height:min(49vh,400px)}.product-gallery-thumbnail{width:56px;height:56px}}

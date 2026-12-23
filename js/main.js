@@ -269,6 +269,109 @@
   });
 
   const productTrack = document.querySelector(".products .product-track");
+  const gallery = document.querySelector("#product-gallery");
+  let enableProductGallery = null;
+  if (gallery && productTrack) {
+    const galleryTitle = gallery.querySelector("#product-gallery-title");
+    const galleryImage = gallery.querySelector(".product-gallery-image");
+    const galleryCount = gallery.querySelector(".product-gallery-count");
+    const thumbnails = gallery.querySelector(".product-gallery-thumbnails");
+    const previous = gallery.querySelector("[data-gallery-prev]");
+    const next = gallery.querySelector("[data-gallery-next]");
+    const placeholder = "assets/ui/product-placeholder.svg";
+    let galleryImages = [];
+    let galleryIndex = 0;
+    let galleryName = "";
+
+    const showImage = (index) => {
+      galleryIndex = (index + galleryImages.length) % galleryImages.length;
+      galleryImage.alt = `${galleryName} — photo ${galleryIndex + 1}`;
+      galleryImage.src = galleryImages[galleryIndex];
+      galleryCount.textContent = `${galleryIndex + 1} / ${galleryImages.length}`;
+      thumbnails.querySelectorAll("button").forEach((button, buttonIndex) => {
+        button.setAttribute("aria-current", String(buttonIndex === galleryIndex));
+      });
+    };
+
+    galleryImage.addEventListener("error", () => {
+      if (galleryImage.getAttribute("src") !== placeholder) {
+        galleryImage.alt = "Image du produit indisponible";
+        galleryImage.src = placeholder;
+      }
+    });
+    previous.addEventListener("click", () => showImage(galleryIndex - 1));
+    next.addEventListener("click", () => showImage(galleryIndex + 1));
+    gallery.querySelector("[data-gallery-close]").addEventListener("click", () => gallery.close());
+    gallery.addEventListener("click", (event) => { if (event.target === gallery) gallery.close(); });
+    gallery.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        gallery.close();
+        return;
+      }
+      if (galleryImages.length < 2) return;
+      if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+        event.preventDefault();
+        showImage(galleryIndex + (event.key === "ArrowRight" ? 1 : -1));
+      }
+    });
+
+    const openGallery = (name, images) => {
+      galleryName = name;
+      galleryImages = images.length ? images : [placeholder];
+      galleryTitle.textContent = name;
+      thumbnails.replaceChildren();
+      galleryImages.forEach((url, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "product-gallery-thumbnail";
+        button.setAttribute("aria-label", `Voir la photo ${index + 1} de ${name}`);
+        const thumbnail = document.createElement("img");
+        thumbnail.alt = "";
+        thumbnail.addEventListener("error", () => {
+          if (thumbnail.getAttribute("src") !== placeholder) thumbnail.src = placeholder;
+        });
+        thumbnail.src = url;
+        button.append(thumbnail);
+        button.addEventListener("click", () => showImage(index));
+        thumbnails.append(button);
+      });
+      previous.disabled = next.disabled = galleryImages.length < 2;
+      showImage(0);
+      gallery.showModal();
+    };
+
+    enableProductGallery = (card, name, images) => {
+      const media = card.querySelector(".product-media");
+      const title = card.querySelector("h3");
+      if (!media || !title) return;
+      const open = () => openGallery(name, images);
+      const imageButton = document.createElement("button");
+      imageButton.type = "button";
+      imageButton.className = "product-gallery-open";
+      imageButton.setAttribute("aria-label", `Voir les photos de ${name}`);
+      const label = document.createElement("span");
+      label.textContent = "Voir les photos";
+      imageButton.append(label);
+      imageButton.addEventListener("click", open);
+      media.append(imageButton);
+      const titleButton = document.createElement("button");
+      titleButton.type = "button";
+      titleButton.className = "product-title-button";
+      titleButton.textContent = name;
+      titleButton.addEventListener("click", open);
+      title.replaceChildren(titleButton);
+      card.addEventListener("click", (event) => {
+        if (!event.target.closest("button, a")) open();
+      });
+    };
+
+    productTrack.querySelectorAll(".product-card").forEach((card) => {
+      const name = card.querySelector("h3")?.textContent.trim() || "Produit AMYSH COSMETICS";
+      const images = [...new Set([...card.querySelectorAll(".product-media img")].map((image) => image.getAttribute("src")).filter(Boolean))];
+      enableProductGallery(card, name, images);
+    });
+  }
   if (productTrack) {
     fetch("public/api/products.php", { cache: "no-store" })
       .then((response) => {
@@ -358,6 +461,7 @@
           priceRow.className = "product-price";
           priceRow.append(price, actions);
           article.append(media, category, title, description, priceRow);
+          if (enableProductGallery) enableProductGallery(article, product.name || "Produit AMYSH COSMETICS", images);
           productTrack.append(article);
         });
       })
