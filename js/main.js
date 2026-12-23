@@ -430,6 +430,13 @@
           const title = document.createElement("h3");
           title.textContent = product.name || "Produit AMYSH COSMETICS";
 
+          const reference = document.createElement("p");
+          reference.className = "product-reference";
+          reference.textContent = product.reference ? `Référence : ${product.reference}` : "";
+          const colors = document.createElement("p");
+          colors.className = "product-colors";
+          colors.textContent = product.colors ? `Couleurs disponibles : ${product.colors}` : "";
+
           const description = document.createElement("p");
           description.className = "description";
           description.textContent = product.description || "";
@@ -470,7 +477,10 @@
           const priceRow = document.createElement("div");
           priceRow.className = "product-price";
           priceRow.append(price, actions);
-          article.append(media, category, title, description, priceRow);
+          article.append(media, category);
+          if (reference.textContent) article.append(reference);
+          if (colors.textContent) article.append(colors);
+          article.append(title, description, priceRow);
           if (enableProductGallery) enableProductGallery(article, product.name || "Produit AMYSH COSMETICS", images);
           productTrack.append(article);
         });

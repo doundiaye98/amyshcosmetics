@@ -11,6 +11,8 @@ $pdo->exec("CREATE TABLE IF NOT EXISTS product_images (
   CONSTRAINT fk_product_images_product FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE,
   INDEX idx_product_images_product (product_id)
 ) ENGINE=InnoDB");
+$productColumns=$pdo->query('SHOW COLUMNS FROM products')->fetchAll(PDO::FETCH_COLUMN);
+$hasProductDetails=in_array('reference',$productColumns,true)&&in_array('colors',$productColumns,true);
 $error='';
 $parsePrice=static function(string $field,bool $whole=false): ?string {
     $raw=trim((string)($_POST[$field]??''));
@@ -49,6 +51,10 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
         $slugSource=function_exists('iconv')?(iconv('UTF-8','ASCII//TRANSLIT//IGNORE',$slugSource)?:$slugSource):$slugSource;
         $slug=strtolower(trim((string)preg_replace('/[^a-z0-9]+/i','-',$slugSource),'-'));
         $category=(int)($_POST['category_id']??0)?:null;
+        $reference=trim((string)($_POST['reference']??''));
+        $colors=trim((string)($_POST['colors']??''));
+        if(strlen($reference)>100||strlen($colors)>500) throw new InvalidArgumentException('La référence ou la liste des couleurs est trop longue.');
+        if(!$hasProductDetails&&($reference!==''||$colors!=='')) throw new InvalidArgumentException('Importe la migration des informations produits avant de renseigner la référence ou les couleurs.');
         $description=trim((string)($_POST['description']??''));
         $price=$parsePrice('price');
         $priceFcfa=$parsePrice('price_fcfa',true);
@@ -71,14 +77,20 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
         }
 
         if($id){
-            $sql='UPDATE products SET category_id=?,name=?,slug=?,description=?,price=?,price_fcfa=?,stock=?,status=?'.($image?',image=?':'').' WHERE id=?';
-            $values=[$category,$name,$slug,$description,$price,$priceFcfa,$stock,$status];
+            $sql='UPDATE products SET category_id=?,name=?,slug=?'.($hasProductDetails?',reference=?,colors=?':'').',description=?,price=?,price_fcfa=?,stock=?,status=?'.($image?',image=?':'').' WHERE id=?';
+            $values=[$category,$name,$slug];
+            if($hasProductDetails){$values[]=$reference!==''?$reference:null;$values[]=$colors!==''?$colors:null;}
+            $values=array_merge($values,[$description,$price,$priceFcfa,$stock,$status]);
             if($image) $values[]=$image;
             $values[]=$id;
             $pdo->prepare($sql)->execute($values);
             audit((int)$_SESSION['user_id'],'product.update','product',$id);
         }else{
-            $pdo->prepare('INSERT INTO products(category_id,name,slug,description,price,price_fcfa,stock,status,image) VALUES(?,?,?,?,?,?,?,?,?)')->execute([$category,$name,$slug,$description,$price,$priceFcfa,$stock,$status,$image]);
+            if($hasProductDetails){
+              $pdo->prepare('INSERT INTO products(category_id,name,slug,reference,colors,description,price,price_fcfa,stock,status,image) VALUES(?,?,?,?,?,?,?,?,?,?,?)')->execute([$category,$name,$slug,$reference!==''?$reference:null,$colors!==''?$colors:null,$description,$price,$priceFcfa,$stock,$status,$image]);
+            }else{
+              $pdo->prepare('INSERT INTO products(category_id,name,slug,description,price,price_fcfa,stock,status,image) VALUES(?,?,?,?,?,?,?,?,?)')->execute([$category,$name,$slug,$description,$price,$priceFcfa,$stock,$status,$image]);
+            }
             $id=(int)$pdo->lastInsertId();
             audit((int)$_SESSION['user_id'],'product.create','product',$id);
         }
@@ -143,12 +155,15 @@ foreach($pdo->query('SELECT * FROM product_images ORDER BY product_id,sort_order
     <?php if(isset($_GET['saved'])||isset($_GET['price_saved'])): ?><div class="notice">Prix du produit mis à jour. Il sera affiché sur la boutique.</div><?php endif; ?>
     <?php if(isset($_GET['deleted'])): ?><div class="notice">Produit supprimé.</div><?php endif; ?>
     <?php if($error!==''): ?><div class="notice" style="background:#fff0f0;border-color:#e6b9c0;color:#7d1f2c"><?=e($error)?></div><?php endif; ?>
+    <?php if(!$hasProductDetails): ?><div class="notice">Pour activer les références et les couleurs, sauvegarde la base puis importe la migration des informations produits.</div><?php endif; ?>
     <div class="admin-grid">
       <section class="panel"><h2>Nouveau produit</h2><form class="product-form" method="post" enctype="multipart/form-data">
         <input type="hidden" name="csrf" value="<?=e(csrf_token())?>">
         <label>Nom du produit</label><input name="name" required>
         <label>Slug</label><input name="slug" placeholder="Généré automatiquement si vide">
         <label>Catégorie</label><select name="category_id"><option value="0">Aucune</option><?php foreach($categories as $category): ?><option value="<?=$category['id']?>"><?=e($category['name'])?></option><?php endforeach; ?></select>
+        <label for="new-reference">Référence</label><input id="new-reference" name="reference" maxlength="100" placeholder="Ex. GLOSS-001">
+        <label for="new-colors">Couleurs disponibles</label><input id="new-colors" name="colors" maxlength="500" placeholder="Ex. Rose, Nude, Rouge"><small>Sépare les couleurs par des virgules. Liste informative : le choix d’une couleur à la commande n’est pas encore actif.</small>
         <label>Description</label><textarea name="description"></textarea>
         <div class="form-row"><div><label>Prix en euros (€)</label><input name="price" type="number" step="0.01" min="0"></div><div><label>Prix en FCFA</label><input name="price_fcfa" type="number" step="1" min="0"></div></div>
         <label>Stock</label><input name="stock" type="number" min="0" value="0">
@@ -174,6 +189,8 @@ foreach($pdo->query('SELECT * FROM product_images ORDER BY product_id,sort_order
               <label>Nom</label><input name="name" value="<?=e($product['name'])?>" required>
               <label>Slug</label><input name="slug" value="<?=e($product['slug'])?>">
               <label>Catégorie</label><select name="category_id"><option value="0">Aucune</option><?php foreach($categories as $category): ?><option value="<?=$category['id']?>" <?=$product['category_id']==$category['id']?'selected':''?>><?=e($category['name'])?></option><?php endforeach; ?></select>
+              <label for="reference-<?=$product['id']?>">Référence</label><input id="reference-<?=$product['id']?>" name="reference" maxlength="100" value="<?=e($product['reference']??'')?>">
+              <label for="colors-<?=$product['id']?>">Couleurs disponibles</label><input id="colors-<?=$product['id']?>" name="colors" maxlength="500" value="<?=e($product['colors']??'')?>" placeholder="Ex. Rose, Nude, Rouge"><small>Sépare les couleurs par des virgules. Le choix de couleur à la commande n’est pas encore actif.</small>
               <label>Description</label><textarea name="description"><?=e($product['description'])?></textarea>
               <div class="form-row"><div><label>Prix en euros (€)</label><input name="price" type="number" step="0.01" min="0" value="<?=e($product['price'])?>"></div><div><label>Prix en FCFA</label><input name="price_fcfa" type="number" step="1" min="0" value="<?=e($product['price_fcfa'])?>"></div></div>
               <label>Stock</label><input name="stock" type="number" min="0" value="<?=e($product['stock'])?>">

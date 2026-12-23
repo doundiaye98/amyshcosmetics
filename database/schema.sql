@@ -30,6 +30,8 @@ CREATE TABLE IF NOT EXISTS products (
   category_id INT UNSIGNED NULL,
   name VARCHAR(150) NOT NULL,
   slug VARCHAR(170) NOT NULL UNIQUE,
+  reference VARCHAR(100) NULL,
+  colors VARCHAR(500) NULL,
   description TEXT NULL,
   price DECIMAL(10,2) NULL,
   price_fcfa DECIMAL(14,0) NULL,
