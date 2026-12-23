@@ -501,18 +501,12 @@
           description.textContent = coffret.description || "";
           const actions = document.createElement("div");
           actions.className = "pack-actions";
-          const add = document.createElement("button");
-          add.type = "button";
-          add.dataset.add = coffret.title;
-          add.textContent = "Ajouter";
           const buy = document.createElement("a");
           buy.className = "buy-button";
-          const slug = (coffret.title || "coffret")
-            .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-            .toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
-          buy.href = `public/checkout.php?buy=${encodeURIComponent(slug)}`;
-          buy.textContent = "Acheter";
-          actions.append(add, buy);
+          const configuredLink = (coffret.link || "#produits").trim();
+          buy.href = /^(https?:\/\/|#|\/|public\/)/i.test(configuredLink) ? configuredLink : "#produits";
+          buy.textContent = coffret.button_text || "Voir les produits";
+          actions.append(buy);
           article.append(image, category, title, description, actions);
           packTrack.append(article);
         });

@@ -25,7 +25,8 @@ $orderTotal=0;
 $waveQrImageName=basename((string)(getenv('WAVE_QR_IMAGE')?:'wave.jpg'));
 if(!preg_match('/^[a-zA-Z0-9._-]+\.(?:jpg|jpeg|png|webp)$/i',$waveQrImageName)) $waveQrImageName='wave.jpg';
 $waveQrImagePath=__DIR__.'/../'.$waveQrImageName;
-$wavePaymentEnabled=getenv('WAVE_PAYMENT_MODE')==='manual_qr'&&is_file($waveQrImagePath);
+$wavePaymentMode=getenv('WAVE_PAYMENT_MODE')?:'manual_qr';
+$wavePaymentEnabled=$wavePaymentMode==='manual_qr'&&is_file($waveQrImagePath);
 $wavePhone=preg_replace('/[^+0-9]/','',(string)(getenv('WAVE_MERCHANT_PHONE')?:'+221756511051'));
 if(!preg_match('/^\+[1-9][0-9]{6,14}$/',$wavePhone)) $wavePhone='+221756511051';
 $waveQrImageUrl='../'.$waveQrImageName;
@@ -130,7 +131,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
       <label>Adresse complète</label><textarea name="address" rows="3" required><?=e($user['address']??'')?></textarea>
       <label>Commentaire</label><textarea name="note" rows="3"></textarea>
       <p class="summary-hint" id="checkout-availability">Les prix en euros et en FCFA sont saisis séparément par la maison.</p>
-      <p class="form-error"><?=e($error)?></p><button class="btn btn-dark" id="submit-order" type="submit" disabled>Valider ma commande</button>
+      <p class="form-error"><?=e($error)?></p><button class="btn btn-dark" id="submit-order" type="submit" disabled style="opacity:.5;cursor:not-allowed">Valider ma commande</button>
     </form>
     <aside class="cart-summary"><h2>Mon panier</h2><ul class="summary-list" id="summary-list"></ul><p id="summary-empty">Ton panier est vide.</p><p class="summary-total" id="summary-total"></p></aside>
   </div>
@@ -152,7 +153,20 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
   if(itemsInput) itemsInput.value=JSON.stringify(grouped);
   if(!list) return;
   let products=[];
+  let catalogLoaded=false;
+  let catalogFailed=false;
   const formatPrice=(value,currency)=>currency==='FCFA'?`${Number(value).toLocaleString('fr-FR',{maximumFractionDigits:0})} FCFA`:`${Number(value).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})} €`;
+  const removeUnavailableItem=(item)=>{
+    const index=grouped.indexOf(item);
+    if(index<0)return;
+    grouped.splice(index,1);
+    if(!directSlug){
+      names=names.filter(name=>typeof name!=='string'||name.toLowerCase()!==item.name.toLowerCase());
+      try{localStorage.setItem('amysh-panier',JSON.stringify(names));}catch{}
+    }
+    if(itemsInput)itemsInput.value=JSON.stringify(grouped);
+    render();
+  };
   const render=()=>{
     const currency=currencyInputs.find(input=>input.checked)?.value||'EUR';
     const paymentMethod=paymentInputs.find(input=>input.checked)?.value||'contact';
@@ -166,7 +180,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
       const li=document.createElement('li');
       const name=document.createElement('span'); name.textContent=`${item.quantity} × ${item.name}`;
       const amount=document.createElement('strong');
-      if(!product){amount.textContent='Produit indisponible';allPriced=false;unavailableMessage='Impossible de charger ce produit. Actualise la page ou contacte la maison.';}
+      if(!product){amount.textContent=catalogFailed?'Catalogue inaccessible':'Non publié au catalogue';allPriced=false;unavailableMessage=catalogFailed?'Impossible de charger le catalogue des produits. Actualise la page ou contacte la maison.':`« ${item.name} » n’est pas disponible à la vente. Retire-le du panier ou contacte la maison.`;const remove=document.createElement('button');remove.type='button';remove.className='remove-cart-item';remove.textContent='Retirer';remove.setAttribute('aria-label',`Retirer ${item.name} du panier`);Object.assign(remove.style,{marginLeft:'8px',padding:'4px 8px',border:'1px solid #4c050c',background:'#fff',color:'#4c050c',cursor:'pointer'});remove.addEventListener('click',()=>directSlug?window.location.assign('../index.php#produits'):removeUnavailableItem(item));li.append(remove);}
       else if(Number(product.stock)<item.quantity){amount.textContent='Rupture de stock';allPriced=false;unavailableMessage='La quantité demandée dépasse le stock disponible.';}
       else if(price===null||price===undefined){amount.textContent='Prix à communiquer';allPriced=false;unavailableMessage=`Le prix en ${currency} de « ${product.name} » n’est pas encore renseigné. La maison doit l’ajouter dans l’administration avant l’achat.`;}
       else {amount.textContent=formatPrice(price,currency);total+=Number(price)*item.quantity;}
@@ -175,14 +189,14 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
     if(paymentMethod==='wave'&&currency!=='FCFA'){allPriced=false;unavailableMessage='Choisis la devise FCFA pour payer avec Wave.';}
     const totalElement=document.querySelector('#summary-total');
     if(totalElement) totalElement.textContent=allPriced&&grouped.length?`Total : ${formatPrice(total,currency)}`:'';
-    if(submitButton) submitButton.disabled=!allPriced||grouped.length===0;
+    if(submitButton){submitButton.disabled=!catalogLoaded||!allPriced||grouped.length===0;submitButton.style.opacity=submitButton.disabled?'.5':'';submitButton.style.cursor=submitButton.disabled?'not-allowed':'';}
     if(availability) availability.textContent=unavailableMessage||'Les prix en euros et en FCFA sont saisis séparément par la maison.';
     const empty=document.querySelector('#summary-empty');
     if(empty) empty.hidden=grouped.length>0;
   };
   currencyInputs.forEach(input=>input.addEventListener('change',render));
   paymentInputs.forEach(input=>input.addEventListener('change',render));
-  fetch('api/products.php').then(response=>response.json()).then(data=>{products=data.products||[];if(directSlug){const product=products.find(entry=>entry.slug===directSlug);if(product) grouped[0].name=product.name;if(itemsInput) itemsInput.value=JSON.stringify(grouped);}render();}).catch(render);
+  fetch('api/products.php',{cache:'no-store',headers:{Accept:'application/json'}}).then(response=>{if(!response.ok)throw new Error('Catalogue indisponible');return response.json();}).then(data=>{if(!Array.isArray(data.products))throw new Error('Réponse catalogue invalide');products=data.products;catalogLoaded=true;if(directSlug){const product=products.find(entry=>entry.slug===directSlug);if(product)grouped[0].name=product.name;if(itemsInput)itemsInput.value=JSON.stringify(grouped);}render();}).catch(()=>{catalogFailed=true;catalogLoaded=true;render();});
   render();
 })();
 </script><section class="amysh-chat" data-products-endpoint="api/products.php" data-contact-url="../contact.php" data-checkout-url="checkout.php" aria-label="Assistant AMYSH"><button class="amysh-chat-launcher" type="button" aria-expanded="false" aria-controls="amysh-chat-panel"><span aria-hidden="true">✦</span><span class="amysh-chat-launcher-label">Besoin d’aide ?</span></button><div class="amysh-chat-panel" id="amysh-chat-panel" hidden><header class="amysh-chat-header"><div><p>AMYSH COSMETICS</p><h2>La maison vous répond</h2><span>Assistant boutique · réponses immédiates</span></div><button type="button" class="amysh-chat-close" aria-label="Fermer l’assistant">×</button></header><div class="amysh-chat-messages" role="log" aria-live="polite" aria-relevant="additions text" aria-label="Conversation avec l’assistant"></div><div class="amysh-chat-quick" aria-label="Questions fréquentes"><button type="button" data-chat-question="Quels produits proposez-vous ?">Les produits</button><button type="button" data-chat-question="Comment payer avec Wave ?">Paiement Wave</button><button type="button" data-chat-question="Comment se passe la livraison ?">Livraison</button><button type="button" data-chat-question="Je veux contacter la maison.">Contacter la maison</button></div><form class="amysh-chat-form"><label class="sr" for="amysh-chat-input">Votre question</label><input id="amysh-chat-input" name="message" maxlength="500" autocomplete="off" placeholder="Écrivez votre question…" required><button type="submit" aria-label="Envoyer la question">Envoyer</button></form><p class="amysh-chat-privacy">Les messages ne sont pas enregistrés. Assistant automatique, pas un conseil médical.</p></div></section><script src="../js/chatbot.js?v=20261223-1" defer></script></body></html>
