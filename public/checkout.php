@@ -30,6 +30,7 @@ $wavePaymentEnabled=$wavePaymentMode==='manual_qr'&&is_file($waveQrImagePath);
 $wavePhone=preg_replace('/[^+0-9]/','',(string)(getenv('WAVE_MERCHANT_PHONE')?:'+221756511051'));
 if(!preg_match('/^\+[1-9][0-9]{6,14}$/',$wavePhone)) $wavePhone='+221756511051';
 $waveQrImageUrl='../'.$waveQrImageName;
+$waveQrOriginalPhoto=$waveQrImageName==='wave.jpg';
 $directBuySlug=(string)($_GET['buy']??'');
 if($directBuySlug!==''&&!preg_match('/^[a-z0-9-]{1,170}$/',$directBuySlug)) $directBuySlug='';
 $initialCheckoutItems=$directBuySlug!==''?json_encode([['slug'=>$directBuySlug,'quantity'=>1]],JSON_UNESCAPED_UNICODE|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_TAG|JSON_HEX_AMP):'[]';
@@ -107,6 +108,12 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
 <!doctype html>
 <html lang="fr">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Valider ma commande — AMYSH</title><link rel="stylesheet" href="../css/styles.css"><link rel="stylesheet" href="../css/premium.css"><link rel="stylesheet" href="../css/chatbot.css?v=20261223"><style>.checkout{max-width:1000px;margin:auto;padding:70px 20px}.checkout-grid{display:grid;grid-template-columns:1fr 1fr;gap:30px}.checkout-form,.cart-summary{border:1px solid #ddd;background:#fff;padding:24px}.checkout-form input:not([type=radio]),.checkout-form textarea{width:100%;padding:12px;margin:6px 0 14px}.currency-choice{display:flex;gap:18px;flex-wrap:wrap;margin:8px 0 18px}.currency-choice label{display:flex;gap:8px;align-items:center}.currency-choice input{width:auto;margin:0}.summary-list{padding:0;list-style:none}.summary-list li{display:flex;justify-content:space-between;gap:16px;border-bottom:1px solid #eee;padding:10px 0}.summary-total{font-weight:700;text-align:right}.summary-hint{color:#665b5d;font-size:.92rem}@media(max-width:760px){.checkout-grid{grid-template-columns:1fr}.checkout{padding:40px 16px}}</style></head>
+<style>
+.wave-qr-frame{width:min(100%,320px);margin:18px auto;overflow:hidden;border-radius:8px;background:#fff}
+.wave-qr-frame img{display:block;width:100%;height:auto;object-fit:contain}
+.wave-qr-photo{position:relative;aspect-ratio:1}
+.wave-qr-photo img{position:absolute;top:-100%;left:-35.85%;width:181.13%;max-width:none;height:auto}
+</style>
 <body class="subpage" data-direct-buy="<?=e($directBuySlug)?>"><main class="checkout"><p class="eyebrow">VALIDATION</p><h1>Finaliser ma commande</h1>
 <?php if($success): ?>
   <div class="cart-summary"><h2>Commande enregistrée</h2><p>Référence : <strong><?=e($success)?></strong></p>
@@ -114,7 +121,10 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
       <h3>Paiement Wave manuel</h3>
       <p>Montant à payer : <strong><?=number_format($orderTotal,0,',',' ')?> FCFA</strong></p>
       <p>Scanne ce code avec l’application Wave pour effectuer ton paiement. Sur mobile, tu peux aussi ouvrir l’image sur un autre appareil. Vérifie le bénéficiaire avant de payer.</p>
-      <img src="<?=e($waveQrImageUrl)?>" alt="Code Wave à scanner pour payer" style="width:min(100%,320px);height:auto;object-fit:contain">
+      <div class="wave-qr-frame<?= $waveQrOriginalPhoto?' wave-qr-photo':'' ?>">
+        <img src="<?=e($waveQrImageUrl)?>" alt="Code Wave à scanner pour payer">
+      </div>
+      <p><a href="<?=e($waveQrImageUrl)?>" target="_blank" rel="noopener noreferrer">Ouvrir la photo originale du QR code</a></p>
       <p>Contact : <a href="tel:<?=e($wavePhone)?>"><?=e($wavePhone)?></a>. Communique la référence de commande à la maison pour faciliter la vérification.</p>
       <p><strong>Paiement non confirmé :</strong> la maison vérifiera manuellement la réception. Le scan et l’enregistrement de la commande ne prouvent pas le paiement.</p>
     <?php else: ?><p>La maison te contactera pour convenir du paiement et confirmer la commande.</p><?php endif; ?>
