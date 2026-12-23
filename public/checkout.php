@@ -124,9 +124,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
       <div class="wave-qr-frame<?= $waveQrOriginalPhoto?' wave-qr-photo':'' ?>">
         <img src="<?=e($waveQrImageUrl)?>" alt="Code Wave à scanner pour payer">
       </div>
-      <p><a href="<?=e($waveQrImageUrl)?>" target="_blank" rel="noopener noreferrer">Ouvrir la photo originale du QR code</a></p>
-      <p>Contact : <a href="tel:<?=e($wavePhone)?>"><?=e($wavePhone)?></a>. Communique la référence de commande à la maison pour faciliter la vérification.</p>
-      <p><strong>Paiement non confirmé :</strong> la maison vérifiera manuellement la réception. Le scan et l’enregistrement de la commande ne prouvent pas le paiement.</p>
+      <p>Une fois le paiement effectué, contactez la maison avec votre référence de commande. Votre paiement sera vérifié avant confirmation.</p>
     <?php else: ?><p>La maison te contactera pour convenir du paiement et confirmer la commande.</p><?php endif; ?>
     <?php if(is_logged()): ?><a class="btn btn-dark" href="account/index.php">Voir mes commandes</a><?php else: ?><a class="btn btn-dark" href="../index.php">Retour à la boutique</a><?php endif; ?></div>
 <?php else: ?>
