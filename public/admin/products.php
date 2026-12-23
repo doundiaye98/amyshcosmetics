@@ -44,7 +44,10 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
         }
 
         $name=trim((string)($_POST['name']??''));
-        $slug=strtolower(trim((string)preg_replace('/[^a-z0-9]+/i','-',$_POST['slug']??$name),' -'));
+        $slugSource=trim((string)($_POST['slug']??''));
+        if($slugSource==='') $slugSource=$name;
+        $slugSource=function_exists('iconv')?(iconv('UTF-8','ASCII//TRANSLIT//IGNORE',$slugSource)?:$slugSource):$slugSource;
+        $slug=strtolower(trim((string)preg_replace('/[^a-z0-9]+/i','-',$slugSource),'-'));
         $category=(int)($_POST['category_id']??0)?:null;
         $description=trim((string)($_POST['description']??''));
         $price=$parsePrice('price');

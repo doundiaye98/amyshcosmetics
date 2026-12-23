@@ -71,15 +71,6 @@
     if (event.target === drawer) closeDrawer();
   });
 
-  document.querySelectorAll("[data-add]").forEach((button) => {
-    button.addEventListener("click", () => {
-      const items = read();
-      items.push(button.dataset.add);
-      write(items);
-      preview.classList.add("hidden");
-      openDrawer();
-    });
-  });
   document.addEventListener("click", (event) => {
     const button = event.target.closest("[data-add]");
     if (!button) return;
@@ -276,6 +267,85 @@
       viewport.scrollBy({ left: -distance, behavior: "smooth" });
     });
   });
+
+  const productTrack = document.querySelector(".products .product-track");
+  if (productTrack) {
+    fetch("public/api/products.php", { cache: "no-store" })
+      .then((response) => {
+        if (!response.ok) throw new Error(`Products API returned ${response.status}`);
+        return response.json();
+      })
+      .then((data) => {
+        if (!Array.isArray(data.products)) throw new Error("Products API response is invalid");
+        const products = data.products;
+        productTrack.replaceChildren();
+
+        if (!products.length) {
+          const message = document.createElement("p");
+          message.className = "description";
+          message.textContent = "Les produits seront bientôt disponibles.";
+          productTrack.append(message);
+          return;
+        }
+
+        products.forEach((product) => {
+          const article = document.createElement("article");
+          article.className = "product-card";
+
+          const media = document.createElement("figure");
+          media.className = "product-media";
+          const image = document.createElement("img");
+          image.src = product.images?.[0] || product.image || "assets/ui/gloss-open.jpg";
+          image.alt = product.name || "Produit AMYSH COSMETICS";
+          media.append(image);
+
+          const category = document.createElement("p");
+          category.className = "category";
+          category.textContent = product.category_name || "AMYSH COSMETICS";
+
+          const title = document.createElement("h3");
+          title.textContent = product.name || "Produit AMYSH COSMETICS";
+
+          const description = document.createElement("p");
+          description.className = "description";
+          description.textContent = product.description || "";
+
+          const price = document.createElement("span");
+          if (product.price !== null && product.price !== "" && Number.isFinite(Number(product.price))) {
+            price.textContent = `${Number(product.price).toFixed(2).replace(".", ",")} €`;
+          } else if (product.price_fcfa !== null && product.price_fcfa !== "" && Number.isFinite(Number(product.price_fcfa))) {
+            price.textContent = `${new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 }).format(Number(product.price_fcfa))} FCFA`;
+          } else {
+            price.textContent = "Prix communiqué par la maison";
+          }
+
+          const actions = document.createElement("div");
+          actions.className = "product-actions";
+          const add = document.createElement("button");
+          add.type = "button";
+          add.dataset.add = product.name || "Produit AMYSH COSMETICS";
+          add.textContent = "Ajouter";
+
+          const buy = document.createElement("a");
+          buy.className = "buy-button";
+          const slug = product.slug || (product.name || "produit")
+            .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+            .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+          buy.href = `public/checkout.php?buy=${encodeURIComponent(slug)}`;
+          buy.textContent = "Acheter";
+
+          actions.append(add, buy);
+          const priceRow = document.createElement("div");
+          priceRow.className = "product-price";
+          priceRow.append(price, actions);
+          article.append(media, category, title, description, priceRow);
+          productTrack.append(article);
+        });
+      })
+      .catch((error) => {
+        console.error("Impossible de charger les produits publiés sur la page d’accueil.", error);
+      });
+  }
 
   const packTrack = document.querySelector(".pack-track");
   const packSection = document.querySelector(".packs");
