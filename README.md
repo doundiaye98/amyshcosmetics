@@ -35,6 +35,20 @@ Le compte administrateur initial est créé depuis l’assistant de configuratio
 
 Mots de passe hachés avec bcrypt, sessions HTTP-only, CSRF, PDO préparé, transactions MySQL, journal d’audit et protection HTTP via `.htaccess`.
 
+## Paiements en ligne
+
+Le client peut choisir Wave manuel pour une commande en FCFA : après l'enregistrement de la commande, le site affiche le QR code, le montant et la référence. La maison doit vérifier le paiement reçu dans son compte Wave avant de confirmer la commande ; le site ne vérifie ni n'encaisse automatiquement le paiement. Le mode choisi apparaît dans la liste des commandes administrateur.
+
+Wave Checkout et le paiement par carte bancaire ne sont pas encore intégrés. Une image de carte bancaire ne remplace pas un compte et une intégration auprès d'un prestataire. L'activation de Wave Checkout nécessite une intégration marchande et des vérifications côté serveur ; Stripe nécessite un compte activé, une intégration et la vérification des événements de paiement. Le statut d'une commande ne doit pas être considéré comme une preuve de paiement.
+
+Le fichier `.env.example` liste uniquement des variables réservées à une future intégration ; l'application ne lit pas encore de fichier `.env`. Ne pas envoyer de clés par chat ni les placer dans le dépôt. En production, utiliser les variables d'environnement de l'hébergeur ou un gestionnaire de secrets, hors du dossier public. La règle Apache qui bloque les fichiers `.env` ne protège pas un serveur configuré autrement ; vérifier également que tout fichier sensible reste inaccessible depuis Internet.
+
+## Assistant client
+
+L’assistant du site fonctionne en mode FAQ local et lit les fiches publiques des produits pour répondre sur le catalogue et les prix. Il couvre les questions courantes sur Wave manuel, la livraison, les retours, les commandes, les engagements de marque et le contact. Les messages restent dans la page et ne sont pas enregistrés. Ce n’est pas un modèle d’IA générative : en l’absence d’informations vérifiées, il oriente vers le contact plutôt que d’inventer une réponse. Les délais/frais de livraison, les conditions de retour et le suivi automatique restent à configurer par la maison.
+
+Le fichier `.env` local définit `CHATBOT_MODE=faq`, les informations Wave non secrètes et les interrupteurs des intégrations. Les secrets API Wave/Stripe et les identifiants MySQL ne sont pas renseignés sans les comptes et clés de la propriétaire. Le serveur doit protéger le `.env`, et les clés réelles doivent être saisies dans le gestionnaire de variables d’environnement de l’hébergeur, jamais dans une conversation.
+
 ## Commandes et suivi
 
 - L’utilisateur valide ses commandes depuis `public/checkout.php`.

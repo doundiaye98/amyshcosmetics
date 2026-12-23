@@ -20,6 +20,15 @@ if($uid!==null){
 $error='';
 $success='';
 $currency='EUR';
+$paymentMethod='contact';
+$orderTotal=0;
+$waveQrImageName=basename((string)(getenv('WAVE_QR_IMAGE')?:'wave.jpg'));
+if(!preg_match('/^[a-zA-Z0-9._-]+\.(?:jpg|jpeg|png|webp)$/i',$waveQrImageName)) $waveQrImageName='wave.jpg';
+$waveQrImagePath=__DIR__.'/../'.$waveQrImageName;
+$wavePaymentEnabled=getenv('WAVE_PAYMENT_MODE')==='manual_qr'&&is_file($waveQrImagePath);
+$wavePhone=preg_replace('/[^+0-9]/','',(string)(getenv('WAVE_MERCHANT_PHONE')?:'+221756511051'));
+if(!preg_match('/^\+[1-9][0-9]{6,14}$/',$wavePhone)) $wavePhone='+221756511051';
+$waveQrImageUrl='../'.$waveQrImageName;
 $directBuySlug=(string)($_GET['buy']??'');
 if($directBuySlug!==''&&!preg_match('/^[a-z0-9-]{1,170}$/',$directBuySlug)) $directBuySlug='';
 $initialCheckoutItems=$directBuySlug!==''?json_encode([['slug'=>$directBuySlug,'quantity'=>1]],JSON_UNESCAPED_UNICODE|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_TAG|JSON_HEX_AMP):'[]';
@@ -32,10 +41,17 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
     $address=trim((string)($_POST['address']??''));
     $note=trim((string)($_POST['note']??''));
     $currency=(string)($_POST['currency']??'EUR');
+    $paymentMethod=(string)($_POST['payment_method']??'contact');
     $posted=json_decode((string)($_POST['items']??'[]'),true);
     $items=$directBuySlug!==''?[['slug'=>$directBuySlug,'quantity'=>1]]:(is_array($posted)?$posted:[]);
 
-    if(!in_array($currency,['EUR','FCFA'],true)||!filter_var($email,FILTER_VALIDATE_EMAIL)||strlen($name)<2||!$items||strlen($address)<5){
+    if(!in_array($paymentMethod,['contact','wave'],true)){
+      $error='Choisis un mode de paiement valide.';
+    }elseif($paymentMethod==='wave'&&!$wavePaymentEnabled){
+      $error='Le paiement Wave est momentanément indisponible. Contacte la maison pour convenir du paiement.';
+    }elseif($paymentMethod==='wave'&&$currency!=='FCFA'){
+      $error='Le paiement Wave est disponible pour les commandes en FCFA.';
+    }elseif(!in_array($currency,['EUR','FCFA'],true)||!filter_var($email,FILTER_VALIDATE_EMAIL)||strlen($name)<2||!$items||strlen($address)<5){
         $error='Complète tes informations et vérifie ton panier.';
     }else{
         try{
@@ -65,6 +81,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
             }
             if(!$orderItems) throw new RuntimeException('Panier vide.');
             $reference='AMY-'.date('Ymd').'-'.strtoupper(bin2hex(random_bytes(4)));
+            $note=($paymentMethod==='wave'?'[Paiement : Wave manuel — à vérifier]':'[Paiement : à convenir avec la maison]').($note!==''?"\n".$note:'');
             $pdo->prepare('INSERT INTO orders(user_id,reference,customer_name,customer_email,customer_phone,shipping_address,total,currency,note) VALUES(?,?,?,?,?,?,?,?,?)')->execute([$uid,$reference,$name,$email,$phone,$address,$total,$currency,$note]);
             $orderId=(int)$pdo->lastInsertId();
             $pdo->prepare('INSERT INTO order_status_history(order_id,status,comment) VALUES(?,"pending","Commande enregistrée")')->execute([$orderId]);
@@ -78,6 +95,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
             audit($uid,'order.create','order',$orderId,['reference'=>$reference,'currency'=>$currency]);
             $pdo->commit();
             $success=$reference;
+            $orderTotal=$total;
         }catch(Throwable $exception){
             if($pdo->inTransaction()) $pdo->rollBack();
             $error=$exception instanceof RuntimeException?$exception->getMessage():'Impossible de valider la commande.';
@@ -87,15 +105,25 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
 ?>
 <!doctype html>
 <html lang="fr">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Valider ma commande — AMYSH</title><link rel="stylesheet" href="../css/styles.css"><link rel="stylesheet" href="../css/premium.css"><style>.checkout{max-width:1000px;margin:auto;padding:70px 20px}.checkout-grid{display:grid;grid-template-columns:1fr 1fr;gap:30px}.checkout-form,.cart-summary{border:1px solid #ddd;background:#fff;padding:24px}.checkout-form input:not([type=radio]),.checkout-form textarea{width:100%;padding:12px;margin:6px 0 14px}.currency-choice{display:flex;gap:18px;flex-wrap:wrap;margin:8px 0 18px}.currency-choice label{display:flex;gap:8px;align-items:center}.currency-choice input{width:auto;margin:0}.summary-list{padding:0;list-style:none}.summary-list li{display:flex;justify-content:space-between;gap:16px;border-bottom:1px solid #eee;padding:10px 0}.summary-total{font-weight:700;text-align:right}.summary-hint{color:#665b5d;font-size:.92rem}@media(max-width:760px){.checkout-grid{grid-template-columns:1fr}.checkout{padding:40px 16px}}</style></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Valider ma commande — AMYSH</title><link rel="stylesheet" href="../css/styles.css"><link rel="stylesheet" href="../css/premium.css"><link rel="stylesheet" href="../css/chatbot.css?v=20261223"><style>.checkout{max-width:1000px;margin:auto;padding:70px 20px}.checkout-grid{display:grid;grid-template-columns:1fr 1fr;gap:30px}.checkout-form,.cart-summary{border:1px solid #ddd;background:#fff;padding:24px}.checkout-form input:not([type=radio]),.checkout-form textarea{width:100%;padding:12px;margin:6px 0 14px}.currency-choice{display:flex;gap:18px;flex-wrap:wrap;margin:8px 0 18px}.currency-choice label{display:flex;gap:8px;align-items:center}.currency-choice input{width:auto;margin:0}.summary-list{padding:0;list-style:none}.summary-list li{display:flex;justify-content:space-between;gap:16px;border-bottom:1px solid #eee;padding:10px 0}.summary-total{font-weight:700;text-align:right}.summary-hint{color:#665b5d;font-size:.92rem}@media(max-width:760px){.checkout-grid{grid-template-columns:1fr}.checkout{padding:40px 16px}}</style></head>
 <body class="subpage" data-direct-buy="<?=e($directBuySlug)?>"><main class="checkout"><p class="eyebrow">VALIDATION</p><h1>Finaliser ma commande</h1>
 <?php if($success): ?>
-  <div class="cart-summary"><h2>Commande validée</h2><p>Référence : <strong><?=e($success)?></strong></p><p>La maison te contactera pour confirmer la commande.</p><?php if(is_logged()): ?><a class="btn btn-dark" href="account/index.php">Voir mes commandes</a><?php else: ?><a class="btn btn-dark" href="../index.php">Retour à la boutique</a><?php endif; ?></div>
+  <div class="cart-summary"><h2>Commande enregistrée</h2><p>Référence : <strong><?=e($success)?></strong></p>
+    <?php if($paymentMethod==='wave'): ?>
+      <h3>Paiement Wave manuel</h3>
+      <p>Montant à payer : <strong><?=number_format($orderTotal,0,',',' ')?> FCFA</strong></p>
+      <p>Scanne ce code avec l’application Wave pour effectuer ton paiement. Sur mobile, tu peux aussi ouvrir l’image sur un autre appareil. Vérifie le bénéficiaire avant de payer.</p>
+      <img src="<?=e($waveQrImageUrl)?>" alt="Code Wave à scanner pour payer" style="width:min(100%,320px);height:auto;object-fit:contain">
+      <p>Contact : <a href="tel:<?=e($wavePhone)?>"><?=e($wavePhone)?></a>. Communique la référence de commande à la maison pour faciliter la vérification.</p>
+      <p><strong>Paiement non confirmé :</strong> la maison vérifiera manuellement la réception. Le scan et l’enregistrement de la commande ne prouvent pas le paiement.</p>
+    <?php else: ?><p>La maison te contactera pour convenir du paiement et confirmer la commande.</p><?php endif; ?>
+    <?php if(is_logged()): ?><a class="btn btn-dark" href="account/index.php">Voir mes commandes</a><?php else: ?><a class="btn btn-dark" href="../index.php">Retour à la boutique</a><?php endif; ?></div>
 <?php else: ?>
   <div class="checkout-grid">
     <form class="checkout-form" method="post">
       <input type="hidden" name="csrf" value="<?=e(csrf_token())?>"><input type="hidden" name="items" id="checkout-items" value="<?=e($initialCheckoutItems)?>">
       <fieldset><legend>Devise de la commande</legend><div class="currency-choice"><label><input type="radio" name="currency" value="EUR" <?=$currency==='EUR'?'checked':''?>> Euro (€)</label><label><input type="radio" name="currency" value="FCFA" <?=$currency==='FCFA'?'checked':''?>> FCFA</label></div></fieldset>
+      <fieldset><legend>Mode de paiement</legend><div class="currency-choice"><label><input type="radio" name="payment_method" value="contact" <?=$paymentMethod==='contact'?'checked':''?>> À convenir avec la maison</label><?php if($wavePaymentEnabled): ?><label><input type="radio" name="payment_method" value="wave" <?=$paymentMethod==='wave'?'checked':''?>> Wave manuel (FCFA)</label><?php endif; ?></div><p class="summary-hint"><?php if($wavePaymentEnabled): ?>Pour Wave, le code à scanner s’affichera après l’enregistrement de la commande. Le paiement sera vérifié manuellement.<?php else: ?>Wave est temporairement indisponible. Contactez la maison pour convenir du paiement.<?php endif; ?> Le paiement par carte bancaire n’est pas encore disponible.</p></fieldset>
       <label>Nom</label><input name="name" value="<?=e($user['name'])?>" required>
       <label>E-mail</label><input name="email" type="email" value="<?=e($user['email'])?>" required>
       <label>Téléphone</label><input name="phone" value="<?=e($user['phone']??'')?>">
@@ -118,6 +146,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
   const list=document.querySelector('#summary-list');
   const itemsInput=document.querySelector('#checkout-items');
   const currencyInputs=[...document.querySelectorAll('input[name="currency"]')];
+  const paymentInputs=[...document.querySelectorAll('input[name="payment_method"]')];
   const submitButton=document.querySelector('#submit-order');
   const availability=document.querySelector('#checkout-availability');
   if(itemsInput) itemsInput.value=JSON.stringify(grouped);
@@ -126,6 +155,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
   const formatPrice=(value,currency)=>currency==='FCFA'?`${Number(value).toLocaleString('fr-FR',{maximumFractionDigits:0})} FCFA`:`${Number(value).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})} €`;
   const render=()=>{
     const currency=currencyInputs.find(input=>input.checked)?.value||'EUR';
+    const paymentMethod=paymentInputs.find(input=>input.checked)?.value||'contact';
     list.replaceChildren();
     let total=0;
     let allPriced=true;
@@ -142,6 +172,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
       else {amount.textContent=formatPrice(price,currency);total+=Number(price)*item.quantity;}
       li.append(name,amount);list.append(li);
     });
+    if(paymentMethod==='wave'&&currency!=='FCFA'){allPriced=false;unavailableMessage='Choisis la devise FCFA pour payer avec Wave.';}
     const totalElement=document.querySelector('#summary-total');
     if(totalElement) totalElement.textContent=allPriced&&grouped.length?`Total : ${formatPrice(total,currency)}`:'';
     if(submitButton) submitButton.disabled=!allPriced||grouped.length===0;
@@ -150,7 +181,8 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
     if(empty) empty.hidden=grouped.length>0;
   };
   currencyInputs.forEach(input=>input.addEventListener('change',render));
+  paymentInputs.forEach(input=>input.addEventListener('change',render));
   fetch('api/products.php').then(response=>response.json()).then(data=>{products=data.products||[];if(directSlug){const product=products.find(entry=>entry.slug===directSlug);if(product) grouped[0].name=product.name;if(itemsInput) itemsInput.value=JSON.stringify(grouped);}render();}).catch(render);
   render();
 })();
-</script></body></html>
+</script><section class="amysh-chat" data-products-endpoint="api/products.php" data-contact-url="../contact.php" data-checkout-url="checkout.php" aria-label="Assistant AMYSH"><button class="amysh-chat-launcher" type="button" aria-expanded="false" aria-controls="amysh-chat-panel"><span aria-hidden="true">✦</span><span class="amysh-chat-launcher-label">Besoin d’aide ?</span></button><div class="amysh-chat-panel" id="amysh-chat-panel" hidden><header class="amysh-chat-header"><div><p>AMYSH COSMETICS</p><h2>La maison vous répond</h2><span>Assistant boutique · réponses immédiates</span></div><button type="button" class="amysh-chat-close" aria-label="Fermer l’assistant">×</button></header><div class="amysh-chat-messages" role="log" aria-live="polite" aria-relevant="additions text" aria-label="Conversation avec l’assistant"></div><div class="amysh-chat-quick" aria-label="Questions fréquentes"><button type="button" data-chat-question="Quels produits proposez-vous ?">Les produits</button><button type="button" data-chat-question="Comment payer avec Wave ?">Paiement Wave</button><button type="button" data-chat-question="Comment se passe la livraison ?">Livraison</button><button type="button" data-chat-question="Je veux contacter la maison.">Contacter la maison</button></div><form class="amysh-chat-form"><label class="sr" for="amysh-chat-input">Votre question</label><input id="amysh-chat-input" name="message" maxlength="500" autocomplete="off" placeholder="Écrivez votre question…" required><button type="submit" aria-label="Envoyer la question">Envoyer</button></form><p class="amysh-chat-privacy">Les messages ne sont pas enregistrés. Assistant automatique, pas un conseil médical.</p></div></section><script src="../js/chatbot.js?v=20261223-1" defer></script></body></html>

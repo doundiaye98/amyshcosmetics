@@ -1,4 +1,24 @@
 <?php
+function load_app_env(string $path): void {
+    if (!is_readable($path)) return;
+    $lines=file($path,FILE_IGNORE_NEW_LINES|FILE_SKIP_EMPTY_LINES);
+    if ($lines===false) return;
+    foreach($lines as $line){
+        $line=trim($line);
+        if($line===''||$line[0]==='#') continue;
+        if(!preg_match('/^([A-Z][A-Z0-9_]*)\s*=\s*(.*)$/',$line,$match)) continue;
+        $name=$match[1];
+        if(getenv($name)!==false) continue;
+        $value=trim($match[2]);
+        $lastCharacter=substr($value,-1);
+        if(strlen($value)>=2&&(($value[0]==='"'&&$lastCharacter==='"')||($value[0]==="'"&&$lastCharacter==="'"))){
+            $value=substr($value,1,-1);
+        }
+        putenv($name.'='.$value);
+        $_ENV[$name]=$value;
+    }
+}
+load_app_env(dirname(__DIR__,2).'/.env');
 session_set_cookie_params(['httponly'=>true,'samesite'=>'Lax','secure'=>(!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')]);
 if (session_status() !== PHP_SESSION_ACTIVE) session_start();
 require_once __DIR__ . '/Database.php';

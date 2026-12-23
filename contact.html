@@ -12,6 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,300;0,400;0,700;0,900;1,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
   <link rel="stylesheet" href="css/premium.css?v=20261204">
+  <link rel="stylesheet" href="css/chatbot.css?v=20261223">
 </head>
 <body class="subpage">
 
@@ -79,6 +80,18 @@
     </div>
   </footer>
 
+  <section class="amysh-chat" data-products-endpoint="public/api/products.php" data-contact-url="contact.php" data-checkout-url="public/checkout.php" aria-label="Assistant AMYSH">
+    <button class="amysh-chat-launcher" type="button" aria-expanded="false" aria-controls="amysh-chat-panel"><span aria-hidden="true">✦</span><span class="amysh-chat-launcher-label">Besoin d’aide ?</span></button>
+    <div class="amysh-chat-panel" id="amysh-chat-panel" hidden>
+      <header class="amysh-chat-header"><div><p>AMYSH COSMETICS</p><h2>La maison vous répond</h2><span>Assistant boutique · réponses immédiates</span></div><button type="button" class="amysh-chat-close" aria-label="Fermer l’assistant">×</button></header>
+      <div class="amysh-chat-messages" role="log" aria-live="polite" aria-relevant="additions text" aria-label="Conversation avec l’assistant"></div>
+      <div class="amysh-chat-quick" aria-label="Questions fréquentes"><button type="button" data-chat-question="Quels produits proposez-vous ?">Les produits</button><button type="button" data-chat-question="Comment payer avec Wave ?">Paiement Wave</button><button type="button" data-chat-question="Comment se passe la livraison ?">Livraison</button><button type="button" data-chat-question="Je veux contacter la maison.">Contacter la maison</button></div>
+      <form class="amysh-chat-form"><label class="sr" for="amysh-chat-input">Votre question</label><input id="amysh-chat-input" name="message" maxlength="500" autocomplete="off" placeholder="Écrivez votre question…" required><button type="submit" aria-label="Envoyer la question">Envoyer</button></form>
+      <p class="amysh-chat-privacy">Les messages ne sont pas enregistrés. Assistant automatique, pas un conseil médical.</p>
+    </div>
+  </section>
+
   <script src="js/main.js"></script>
+  <script src="js/chatbot.js?v=20261223-1" defer></script>
 </body>
 </html>

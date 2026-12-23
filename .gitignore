@@ -1,2 +1,6 @@
 config/database.local.php
 config/admin.setup.lock
+.env
+.env.*
+!.env.example
+banque.jpg

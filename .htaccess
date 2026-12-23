@@ -1,6 +1,16 @@
 Options -Indexes
 DirectoryIndex index.php
 
+# Ne jamais exposer les fichiers d'environnement via Apache.
+<FilesMatch "^\.env(?:\..*)?$">
+  Require all denied
+</FilesMatch>
+
+# La capture de carte bancaire ne doit jamais être exposée.
+<FilesMatch "(?i)^banque\.jpg$">
+  Require all denied
+</FilesMatch>
+
 <IfModule mod_headers.c>
   Header always set X-Content-Type-Options "nosniff"
   Header always set X-Frame-Options "SAMEORIGIN"
