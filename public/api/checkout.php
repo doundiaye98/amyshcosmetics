@@ -35,10 +35,11 @@ try{
     $pdo->prepare('INSERT INTO orders(user_id,reference,customer_name,customer_email,customer_phone,shipping_address,total,currency) VALUES(?,?,?,?,?,?,?,?)')->execute([$uid,$reference,$name,$email,$phone,$address,$total,$currency]);
     $orderId=(int)$pdo->lastInsertId();
     $insertItem=$pdo->prepare('INSERT INTO order_items(order_id,product_id,product_name,unit_price,quantity) VALUES(?,?,?,?,?)');
-    $updateStock=$pdo->prepare('UPDATE products SET stock=stock-? WHERE id=?');
+    $updateStock=$pdo->prepare('UPDATE products SET stock=stock-? WHERE id=? AND stock>=?');
     foreach($itemsDb as $item){
         $insertItem->execute([$orderId,$item[0],$item[1],$item[2],$item[3]]);
-        $updateStock->execute([$item[3],$item[0]]);
+        $updateStock->execute([$item[3],$item[0],$item[3]]);
+        if($updateStock->rowCount()!==1) throw new RuntimeException('Stock insuffisant');
     }
     audit($uid,'order.create','order',$orderId,['reference'=>$reference,'currency'=>$currency]);
     $pdo->commit();

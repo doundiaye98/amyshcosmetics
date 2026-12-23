@@ -175,11 +175,12 @@
     button.addEventListener("click", () => respond(button.dataset.chatQuestion || ""));
   });
 
-  fetch(apiUrl.href, { cache: "no-store", headers: { Accept: "application/json" } })
+  const productsRequest = window.amyshProductsRequest || fetch(apiUrl.href, { cache: "no-store", headers: { Accept: "application/json" } })
     .then((response) => {
       if (!response.ok) throw new Error(`Products API returned ${response.status}`);
       return response.json();
-    })
+    });
+  productsRequest
     .then((data) => { products = Array.isArray(data.products) ? data.products : []; })
     .catch(() => { products = []; });
 })();

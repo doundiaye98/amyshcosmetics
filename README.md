@@ -59,3 +59,9 @@ Le fichier `.env` local définit `CHATBOT_MODE=faq`, les informations Wave non s
 - Pour ajouter les prix en FCFA sur une base déjà installée, importer `database/fcfa-pricing.sql` une seule fois. Les commandes déjà enregistrées restent en EUR.
 - Pour activer les prix des coffrets sur une base existante, sauvegarder la base puis importer `database/coffret-pricing.sql` une seule fois après déploiement. Ces prix sont informatifs : pour vendre un coffret, créer aussi un produit publié avec ses propres prix et son stock, puis relier le bouton du coffret à ce produit. Vérifier que les prix correspondent.
 - Pour ajouter les références et les couleurs sur une base existante, sauvegarder la base puis importer `database/product-details.sql` une seule fois. La référence et les couleurs, séparées par des virgules, peuvent ensuite être renseignées dans l'administration des produits. La liste est informative : le panier ne permet pas encore de choisir une couleur ni de gérer un stock par teinte.
+
+## Accès simultanés et capacité
+
+L'API catalogue lit les images par lots et libère la session avant les requêtes. Les API publiques ne créent plus les tables à chaque visite : la base doit être installée depuis `database/schema.sql` et les migrations nécessaires appliquées avant le déploiement. Si l'ancienne base ne possède pas encore la table de galerie, les produits restent visibles sans images de galerie ; la page d'administration des produits peut la créer.
+
+La capacité dépend des ressources de l'hébergeur, des processus PHP, de MySQL et de la taille des médias : le code seul ne garantit pas un nombre d'utilisateurs simultanés. Avant mise en production, effectuer des tests de charge progressifs sur une copie de préproduction avec données fictives, mesurer les délais et erreurs, et tester les commandes simultanées pour un stock limité. Ne pas générer de commandes de test dans la base de production.

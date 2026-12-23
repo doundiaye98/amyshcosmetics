@@ -375,11 +375,13 @@
     });
   }
   if (productTrack) {
-    fetch("public/api/products.php", { cache: "no-store" })
+    const productsRequest = fetch("public/api/products.php", { cache: "no-store" })
       .then((response) => {
         if (!response.ok) throw new Error(`Products API returned ${response.status}`);
         return response.json();
-      })
+      });
+    window.amyshProductsRequest = productsRequest;
+    productsRequest
       .then((data) => {
         if (!Array.isArray(data.products)) throw new Error("Products API response is invalid");
         const products = data.products;
