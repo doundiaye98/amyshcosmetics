@@ -1,10 +1,35 @@
 <?php
-require_once __DIR__.'/../../app/Core/bootstrap.php'; require_login();
-$orderId=(int)($_GET['order']??0);$pdo=Database::getConnection();
-if(is_admin()){$stmt=$pdo->prepare('SELECT * FROM orders WHERE id=?');$stmt->execute([$orderId]);}else{$stmt=$pdo->prepare('SELECT * FROM orders WHERE id=? AND user_id=?');$stmt->execute([$orderId,(int)$_SESSION['user_id']]);}
-$order=$stmt->fetch();if(!$order){http_response_code(404);exit('Reçu introuvable');}
-$stmt=$pdo->prepare('SELECT product_name,unit_price,quantity FROM order_items WHERE order_id=?');$stmt->execute([$orderId]);$items=$stmt->fetchAll();
-function pdfText($text){$text=preg_replace('/[^\x20-\x7E]/','',(string)$text);return str_replace(['\\','(',')'],['\\\\','\\(','\\)'],$text);}
-function pdfDocument(array $lines): string {$stream="BT /F1 11 Tf 50 800 Td 18 TL ";foreach($lines as$i=>$line){if($i>0)$stream.="T* ";$stream.='('.pdfText($line).') Tj ';}$stream.=" ET";$objects=[];$objects[1]="<< /Type /Catalog /Pages 2 0 R >>";$objects[2]="<< /Type /Pages /Kids [3 0 R] /Count 1 >>";$objects[3]="<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>";$objects[4]="<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>";$objects[5]="<< /Length ".strlen($stream)." >>\nstream\n{$stream}\nendstream";$pdf="%PDF-1.4\n";$offsets=[0=>0];for($i=1;$i<=5;$i++){ $offsets[$i]=strlen($pdf); $pdf.=$i." 0 obj\n".$objects[$i]."\nendobj\n"; }$xref=strlen($pdf);$pdf.="xref\n0 6\n0000000000 65535 f \n";for($i=1;$i<=5;$i++)$pdf.=sprintf("%010d 00000 n \n",$offsets[$i]);$pdf.="trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n{$xref}\n%%EOF";return $pdf;}
-$currency=$order['currency']??'EUR';$decimals=$currency==='FCFA'?0:2;
-$pdfLines=["AMYSH COSMETICS","Recu de commande",'',"Reference : ".$order['reference'],"Date : ".$order['created_at'],"Statut : ".$order['status'],'',"Client : ".$order['customer_name'],"E-mail : ".$order['customer_email']];foreach($items as$i){$pdfLines[]=($i['quantity'].' x '.$i['product_name'].' - '.number_format((float)$i['unit_price']*(int)$i['quantity'],$decimals,'.','').' '.$currency);}$pdfLines[]='';$pdfLines[]='Total : '.number_format((float)$order['total'],$decimals,'.','').' '.$currency;$pdfLines[]='';$pdfLines[]='Merci pour votre confiance.';header('Content-Type: application/pdf');header('Content-Disposition: attachment; filename="recu-'.$order['reference'].'.pdf"');echo pdfDocument($pdfLines);
+require_once __DIR__.'/../../app/Core/bootstrap.php';
+require_once __DIR__.'/../../app/Core/order_receipt.php';
+
+$orderId=(int)($_GET['order']??0);
+$pdo=Database::getConnection();
+if(is_admin()){
+    $stmt=$pdo->prepare('SELECT * FROM orders WHERE id=?');
+    $stmt->execute([$orderId]);
+}elseif(is_logged()){
+    if(guest_can_view_order_receipt($orderId)){
+        $stmt=$pdo->prepare('SELECT * FROM orders WHERE id=? AND (user_id=? OR user_id IS NULL)');
+    }else{
+        $stmt=$pdo->prepare('SELECT * FROM orders WHERE id=? AND user_id=?');
+    }
+    $stmt->execute([$orderId,(int)$_SESSION['user_id']]);
+}elseif(guest_can_view_order_receipt($orderId)){
+    $stmt=$pdo->prepare('SELECT * FROM orders WHERE id=? AND user_id IS NULL');
+    $stmt->execute([$orderId]);
+}else{
+    http_response_code(404);
+    exit('Récapitulatif introuvable.');
+}
+$order=$stmt->fetch();
+if(!$order){http_response_code(404);exit('Récapitulatif introuvable.');}
+$stmt=$pdo->prepare('SELECT product_name,unit_price,quantity FROM order_items WHERE order_id=? ORDER BY id');
+$stmt->execute([$orderId]);
+$pdf=receipt_pdf($order,$stmt->fetchAll());
+$reference=preg_replace('/[^a-zA-Z0-9_-]/','',(string)$order['reference']);
+header('Content-Type: application/pdf');
+header('Content-Disposition: attachment; filename="commande-'.$reference.'.pdf"');
+header('Content-Length: '.strlen($pdf));
+header('Cache-Control: private, no-store, max-age=0');
+header('X-Content-Type-Options: nosniff');
+echo $pdf;

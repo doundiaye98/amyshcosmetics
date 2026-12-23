@@ -41,7 +41,7 @@ Le client peut choisir Wave manuel pour une commande en FCFA : après l'enregist
 
 Wave Checkout et le paiement par carte bancaire ne sont pas encore intégrés. Une image de carte bancaire ne remplace pas un compte et une intégration auprès d'un prestataire. L'activation de Wave Checkout nécessite une intégration marchande et des vérifications côté serveur ; Stripe nécessite un compte activé, une intégration et la vérification des événements de paiement. Le statut d'une commande ne doit pas être considéré comme une preuve de paiement.
 
-Le fichier `.env.example` liste uniquement des variables réservées à une future intégration ; l'application ne lit pas encore de fichier `.env`. Ne pas envoyer de clés par chat ni les placer dans le dépôt. En production, utiliser les variables d'environnement de l'hébergeur ou un gestionnaire de secrets, hors du dossier public. La règle Apache qui bloque les fichiers `.env` ne protège pas un serveur configuré autrement ; vérifier également que tout fichier sensible reste inaccessible depuis Internet.
+Le fichier `.env.example` liste les variables de configuration ; les clés Wave et Stripe sont réservées à une future intégration. L'application lit aussi le fichier `.env` local, sans écraser les variables déjà fournies par le serveur. Ne pas envoyer de clés par chat ni les placer dans le dépôt. En production, utiliser les variables d'environnement de l'hébergeur ou un gestionnaire de secrets, hors du dossier public. La règle Apache qui bloque les fichiers `.env` ne protège pas un serveur configuré autrement ; vérifier également que tout fichier sensible reste inaccessible depuis Internet.
 
 ## Assistant client
 
@@ -52,13 +52,24 @@ Le fichier `.env` local définit `CHATBOT_MODE=faq`, les informations Wave non s
 ## Commandes et suivi
 
 - L’utilisateur valide ses commandes depuis `public/checkout.php`.
+- Après enregistrement, un e-mail récapitulatif est envoyé au client et un autre à l'administrateur. Il s'agit d'un accusé de réception, pas d'une confirmation de paiement. Les frais et modalités de livraison restent à confirmer.
+- Dans l'administration, la page des commandes affiche les noms, quantités et prix des produits enregistrés, y compris pour les anciennes commandes qui possèdent des articles.
 - Chaque changement de statut crée une notification dans son espace client.
 - La page compte affiche l’historique détaillé de la commande.
-- Le reçu PDF est disponible depuis `public/account/receipt.php`.
+- Un récapitulatif PDF des produits commandés est téléchargeable après la commande et depuis l'espace client. Pour une commande invitée, le lien fonctionne uniquement dans la même session du navigateur, pendant 24 heures au maximum ; le client doit enregistrer le PDF avant la fin de la session. L'API retourne également `receipt_url`, soumis aux mêmes conditions d'accès.
+- Ce document n'est pas une facture réglementaire ni une preuve de paiement : le site ne dispose pas encore des mentions légales du vendeur, des données fiscales, des frais de livraison définitifs ni d'une numérotation de factures. Une facturation conforme nécessite de définir ces informations et de vérifier les obligations applicables avant sa mise en service.
 - Pour une base déjà créée, importer `database/tracking.sql` une seule fois.
 - Pour ajouter les prix en FCFA sur une base déjà installée, importer `database/fcfa-pricing.sql` une seule fois. Les commandes déjà enregistrées restent en EUR.
 - Pour activer les prix des coffrets sur une base existante, sauvegarder la base puis importer `database/coffret-pricing.sql` une seule fois après déploiement. Ces prix sont informatifs : pour vendre un coffret, créer aussi un produit publié avec ses propres prix et son stock, puis relier le bouton du coffret à ce produit. Vérifier que les prix correspondent.
 - Pour ajouter les références et les couleurs sur une base existante, sauvegarder la base puis importer `database/product-details.sql` une seule fois. La référence et les couleurs, séparées par des virgules, peuvent ensuite être renseignées dans l'administration des produits. La liste est informative : le panier ne permet pas encore de choisir une couleur ni de gérer un stock par teinte.
+
+### Configuration des e-mails de commande
+
+Installer les dépendances Composer du projet avec `composer install` sur le serveur. Renseigner les variables SMTP dans l'environnement de l'hébergeur ou dans le fichier `.env` protégé : `SMTP_HOST`, `SMTP_PORT` (habituellement 587), `SMTP_ENCRYPTION` (`tls` ou `ssl`), `SMTP_USERNAME`, `SMTP_PASSWORD` et `MAIL_FROM_ADDRESS`. L'adresse d'expédition doit être autorisée par le fournisseur SMTP. Utiliser un mot de passe d'application si le fournisseur l'exige et ne jamais partager ces identifiants.
+
+`ORDER_ADMIN_EMAIL` permet de choisir une adresse de réception pour les commandes. Si cette variable est vide, tous les comptes administrateurs actifs reçoivent chacun un message séparé. Renseigner `APP_URL` avec l'adresse complète de la boutique pour ajouter le lien vers l'administration dans le message destiné aux administrateurs. Tester avec une commande fictive sur un environnement de test et vérifier les boîtes de réception et les courriers indésirables. Un serveur SMTP réel est nécessaire, y compris sous WAMP : l'installation locale seule ne garantit pas l'envoi.
+
+Les notifications sont envoyées après l'enregistrement de la commande. Si SMTP est absent ou échoue, la commande reste enregistrée et l'erreur est consignée dans le journal PHP ; aucun nouvel essai automatique n'est prévu. Contrôler ce journal et contacter le client si nécessaire. Pour la délivrabilité en production, configurer SPF, DKIM et DMARC auprès du fournisseur de messagerie.
 
 ## Accès simultanés et capacité
 

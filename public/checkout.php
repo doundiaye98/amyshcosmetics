@@ -1,5 +1,7 @@
 <?php
 require_once __DIR__.'/../app/Core/bootstrap.php';
+require_once __DIR__.'/../app/Core/order_mail.php';
+require_once __DIR__.'/../app/Core/order_receipt.php';
 try {
   $pdo=Database::getConnection();
 } catch(PDOException $exception) {
@@ -109,6 +111,8 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
             $pdo->commit();
             $success=$reference;
             $orderTotal=$total;
+            if($uid===null) grant_guest_order_receipt($orderId);
+            send_order_emails($pdo,['reference'=>$reference,'name'=>$name,'email'=>$email,'phone'=>$phone,'address'=>$address,'total'=>$total,'currency'=>$currency,'payment_method'=>$paymentMethod],$orderItems);
         }catch(Throwable $exception){
             if($pdo->inTransaction()) $pdo->rollBack();
             $error=$exception instanceof RuntimeException?$exception->getMessage():'Impossible de valider la commande.';
@@ -138,6 +142,9 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
       </div>
       <p>Une fois le paiement effectué, contactez la maison avec votre référence de commande. Votre paiement sera vérifié avant confirmation.</p>
     <?php else: ?><p>La maison te contactera pour convenir du paiement et confirmer la commande.</p><?php endif; ?>
+    <p><a class="btn btn-dark" href="account/receipt.php?order=<?=(int)$orderId?>">Télécharger le récapitulatif PDF</a></p>
+    <p>Ce document récapitule la commande ; il ne constitue pas une facture ni une preuve de paiement.</p>
+    <?php if(!is_logged()): ?><p>Pour une commande invitée, le téléchargement reste disponible dans ce navigateur pendant la session, au maximum 24 heures.</p><?php endif; ?>
     <?php if(is_logged()): ?><a class="btn btn-dark" href="account/index.php">Voir mes commandes</a><?php else: ?><a class="btn btn-dark" href="../index.php">Retour à la boutique</a><?php endif; ?></div>
 <?php else: ?>
   <div class="checkout-grid">

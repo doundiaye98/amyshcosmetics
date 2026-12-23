@@ -1,0 +1,8 @@
+{
+  "name": "amysh/cosmetics",
+  "description": "Boutique AMYSH COSMETICS",
+  "require": {
+    "phpmailer/phpmailer": "^6.9",
+    "dompdf/dompdf": "^2.0"
+  }
+}

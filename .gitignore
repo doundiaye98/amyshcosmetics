@@ -4,3 +4,4 @@ config/admin.setup.lock
 .env.*
 !.env.example
 banque.jpg
+vendor/

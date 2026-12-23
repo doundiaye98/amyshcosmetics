@@ -1,5 +1,7 @@
 <?php
 require_once __DIR__.'/../../app/Core/bootstrap.php';
+require_once __DIR__.'/../../app/Core/order_mail.php';
+require_once __DIR__.'/../../app/Core/order_receipt.php';
 if($_SERVER['REQUEST_METHOD']!=='POST') json_response(['error'=>'Méthode invalide'],405);
 $data=json_decode(file_get_contents('php://input'),true);
 $items=is_array($data['items']??null)?$data['items']:[];
@@ -43,7 +45,9 @@ try{
     }
     audit($uid,'order.create','order',$orderId,['reference'=>$reference,'currency'=>$currency]);
     $pdo->commit();
-    json_response(['success'=>true,'reference'=>$reference,'total'=>$total,'currency'=>$currency]);
+    if($uid===null) grant_guest_order_receipt($orderId);
+    send_order_emails($pdo,['reference'=>$reference,'name'=>$name,'email'=>$email,'phone'=>$phone,'address'=>$address,'total'=>$total,'currency'=>$currency,'payment_method'=>'unknown'],$itemsDb);
+    json_response(['success'=>true,'reference'=>$reference,'total'=>$total,'currency'=>$currency,'receipt_url'=>app_url('public/account/receipt.php?order='.$orderId)]);
 }catch(Throwable $exception){
     if($pdo->inTransaction()) $pdo->rollBack();
     json_response(['error'=>'Commande refusée'],422);
