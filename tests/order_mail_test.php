@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__.'/../app/Core/order_mail.php';
+require_once __DIR__.'/../vendor/autoload.php';
 
 function check(bool $condition, string $message): void {
     if (!$condition) throw new RuntimeException($message);
@@ -27,4 +28,15 @@ $items[0][2]=12500;
 $fcfa=order_mail_content($order,$items,false);
 check(strpos($fcfa['text'],'12 500 FCFA × 3 = 37 500 FCFA')!==false,'Prix et quantité FCFA');
 check(strpos($fcfa['text'],'À convenir avec la maison')!==false,'Paiement à convenir');
+$mail = new \PHPMailer\PHPMailer\PHPMailer(true);
+$mail->isSMTP();
+$mail->CharSet = 'UTF-8';
+$mail->setFrom('shop@example.test', 'AMYSH COSMETICS');
+$mail->addAddress($order['email']);
+$mail->isHTML(true);
+$mail->Subject = $customer['subject'];
+$mail->Body = $customer['html'];
+$mail->AltBody = $customer['text'];
+check($mail->preSend(), 'Préparation du message SMTP impossible');
+check(strpos($mail->getSentMIMEMessage(), 'multipart/alternative') !== false, 'Le message doit contenir les versions HTML et texte');
 echo "Tests des e-mails de commande réussis.\n";

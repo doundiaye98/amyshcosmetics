@@ -16,7 +16,11 @@ Les images téléversées depuis l’administration sont stockées dans `public/
 
 Si une image est introuvable, la boutique essaie les autres photos du produit, puis affiche une vignette neutre. Pour retrouver la photo d’origine, il faut restaurer le fichier ou le téléverser à nouveau depuis l’administration.
 
+Avant un déploiement, vérifier que les fichiers propres au serveur sont préservés, notamment `public/uploads/`, `config/database.local.php` et `config/admin.setup.lock`. L'intégration Git d'Hostinger peut supprimer des fichiers absents du dépôt : ne pas l'activer sans solution de conservation et sauvegardes vérifiées.
+
 ## Installation avec WAMP
+
+Le projet nécessite PHP 8.0 ou supérieur et les dépendances installées avec `composer install`.
 
 1. Créer une base de données dans phpMyAdmin puis importer `database/schema.sql`.
 2. Ouvrir `http://localhost/amyshcosmetics/public/setup-admin.php` et saisir les identifiants MySQL de phpMyAdmin ainsi que les informations du premier compte administrateur. Les identifiants MySQL dépendent de l’installation WAMP; `root` sans mot de passe n’est pas garanti.
